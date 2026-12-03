@@ -1331,6 +1331,12 @@
     "category": "character",
     "slug": "lucian"
   },
+  "evelyn": {
+    "zh": "伊芙琳",
+    "en": "Evelyn",
+    "category": "character",
+    "slug": "evelyn"
+  },
   "zhu_xian_ju_qing": {
     "zh": "所有主线",
     "en": "All Stories",
@@ -1427,11 +1433,11 @@
     "category": "mainLine",
     "slug": "the-gatekeeper"
   },
-  "a_death_at_romenel_manor": {
-    "zh": "亚特兰蒂斯谋杀案",
-    "en": "A Death at Romenel Manor",
+  "to_the_waters_and_the_wild": {
+    "zh": "荒野或仙境",
+    "en": "To the Waters and the Wild",
     "category": "mainLine",
-    "slug": "a-death-at-romenel-manor"
+    "slug": "to-the-waters-and-the-wild"
   },
   "huo_dong_ju_qing": {
     "zh": "所有活动",
@@ -1570,6 +1576,12 @@
     "en": "REKINDLED GAMES OF THE Summer Gold Sea",
     "category": "event",
     "slug": "rekindled-games-of-the-summer-gold-sea"
+  },
+  "a_death_at_romenel_manor": {
+    "zh": "亚特兰蒂斯谋杀案",
+    "en": "A Death at Romenel Manor",
+    "category": "event",
+    "slug": "a-death-at-romenel-manor"
   },
   "yi_shi": {
     "zh": "所有轶事",
@@ -2290,6 +2302,12 @@
     "en": "4.1",
     "category": "versionCode",
     "slug": "4.1"
+  },
+  "4.2": {
+    "zh": "4.2",
+    "en": "4.2",
+    "category": "versionCode",
+    "slug": "4.2"
   },
   "SP01": {
     "zh": "SP01",
