@@ -7,11 +7,11 @@ let alreadySubmit = false;
 window.currentActiveSearchMode = 'none';
 
 function submit() {
-    // =================移动端一次性对话框=================
-    if (isMobileLayout) {
-        browseToMain();
-    }
-    // ================================================
+    // =================移动端一次性对话框（已默认开启自动跳转，暂隐藏弹窗不触发）=================
+    // if (isMobileLayout) {
+    //     browseToMain();
+    // }
+    // ========================================================================================
     // 获取用户选择的标签，存进select数组，提交筛选
     let select = [];
     for (let child of pool.children) {

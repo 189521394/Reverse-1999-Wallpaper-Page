@@ -137,15 +137,16 @@
             padding: 5px;
         }
 
-        /*每个图片的样式*/
+        /*每个图片的样式（按宽度 3:2 定比，避免移动端软键盘/浏览器底栏引起 vh 高度跳变）*/
         .imgs {
-            height: 15vh;
+            height: auto;
+            aspect-ratio: 3 / 2;
         }
 
         /*预览大图样式*/
         .imgs.active {
-            /*使用js计算位移参数*/
-            transform: translate(var(--tx), var(--ty)) scale(var(--scale)) rotate(90deg);
+            /*使用js计算位移参数与旋转角度（横图 90deg，竖图/方图 0deg）*/
+            transform: translate(var(--tx), var(--ty)) scale(var(--scale)) rotate(var(--rotate, 0deg));
 
             /*删除阴影和边框*/
             box-shadow: transparent 0 0 0 0;
@@ -203,19 +204,13 @@
             width: auto;
         }
 
-        /*进度条*/
+        /*进度条：贴着手机屏幕正上方横向加载，独立 fixed 覆盖层，不挤占下载/分享按钮*/
         .downloadTrack {
-            margin-bottom: var(--bottom-for-tab);
-        }
-        /*进度条位置*/
-        .downloadTrack {
-            left: 0;
             top: 0;
-            width: 5px;
-            height: 100vh;
-        }
-        .progressBar {
-            transform: translateY(0);
+            bottom: auto;
+            left: 0;
+            width: 100vw;
+            height: 5px;
         }
 
         /*滚动条*/
@@ -301,6 +296,8 @@
         #tagList {
             padding: 3px;
             box-sizing: border-box;
+            /* 去掉紧贴屏幕左侧的边框，仅保留上/右/下内部分割线 */
+            border-width: 1px 1px 1px 0;
         }
         /*调整滑块新位置*/
         #activeSlider {
@@ -345,12 +342,12 @@
         }
 
         /*控制边框*/
-        /*不能有双边框，会变成2px*/
+        /*不能有双边框，会变成2px；同时去掉紧贴屏幕右侧的边框*/
         #tagPool {
-            border-width: 1px 1px 0 0;
+            border-width: 1px 0 0 0;
         }
         #submitPool {
-            border-width: 1px 1px 1px 0;
+            border-width: 1px 0 1px 0;
         }
 
         /*轶事，比较宽的布局样式，js动态添加(switchWide)*/
@@ -378,9 +375,10 @@
             width: 100vw;
             height: 80px;
         }
-        /*边框控制*/
-        #control {
-            border-width: 0 1px 0 1px;
+        /*边框控制：去掉紧贴屏幕左右的边框，且覆盖 PC 端 hover 边框避免触摸闪烁*/
+        #control,
+        #control:hover {
+            border-width: 0;
             border-style: solid;
             border-color: var(--goldLine);
         }
@@ -452,9 +450,8 @@
         padding: 5px;
     }
     /*=============================设置菜单=============================*/
-    /*移动端菜单容器：统一使用默认 ease 曲线，与克隆体运动保持绝对同步*/
-    #setItem,
-    #setItem.show {
+    /*移动端菜单容器：覆盖 PC 端 rotateY(-90deg) 翻门，改用与 #setPadding 一致的向右缓入/向左退场*/
+    #setItem {
         left: 0;
         top: 0;
         height: calc(100dvh - 70px);
@@ -468,7 +465,12 @@
         padding: 0 3px;
         box-shadow: transparent 0 0 0 0;
 
-        transition: transform 250ms ease, height 250ms ease;
+        transform: translateX(-150px);
+        transition: transform 250ms cubic-bezier(0.23, 1.0, 0.32, 1.0), height 250ms ease;
+    }
+    #setItem.show {
+        transform: translateX(0);
+        transition: transform 500ms cubic-bezier(0.23, 1.0, 0.32, 1.0), height 250ms ease;
     }
 
     /*========菜单控制========*/
@@ -539,12 +541,18 @@
     }
 
     /* 设置页面背景动画时序控制 */
-    /* 设置页面移动上去 */
+    /* 设置页面移动上去（关闭设置面板时保持收起高度同步向左退场） */
     #setItem.shifted {
         /* 60px保留顶部设置栏 */
-        transform: translateY(calc(-100% + 60px));
+        transform: translate(-150px, calc(-100% + 60px));
         pointer-events: none;
-        /* 不写 transition，直接继承上面 #setItem 的 ease 曲线 */
+    }
+    #setItem.show.shifted {
+        transform: translate(0, calc(-100% + 60px));
+    }
+    /* 大菜单上下展开/收起期间，使用 250ms ease 与克隆体运动保持绝对同步 */
+    #setItem.menu-sliding {
+        transition: transform 250ms ease, height 250ms ease;
     }
 
     .setItem.hidden-item {

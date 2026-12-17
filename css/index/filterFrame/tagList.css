@@ -72,7 +72,13 @@
     background-color: #ffffff;
     will-change: transform, height;
 
-    transition: transform 250ms cubic-bezier(0.770, 0.000, 0.175, 1.000);
+    transition: transform 250ms cubic-bezier(0.770, 0.000, 0.175, 1.000),
+                background-color 150ms;
+}
+
+/*按下当前已激活的选项时，底层滑块同步变灰，彻底消除高分屏/缩放下的亚像素白边*/
+#tagList:has(.item.active:active) #activeSlider {
+    background-color: #d2d2d2;
 }
 
 

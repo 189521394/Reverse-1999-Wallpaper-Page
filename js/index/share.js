@@ -521,7 +521,14 @@ function handleSettingRoute(normalizedPath) {
         switchTab('tab-set', 'set', true);
     }
     const item = document.getElementById(itemId);
-    if (item) item.click();
+    if (item) {
+        // 路由直达/刷新/返回键：移动端无动画直达终态，避免翻门/缓入过程中采样错位与动画锁拦截
+        if (typeof activateSettingTab === 'function') {
+            activateSettingTab(item, { instant: true });
+        } else {
+            item.click();
+        }
+    }
 }
 
 // 单标签路径：重建筛选池并提交（popstate 后退回来的情况）

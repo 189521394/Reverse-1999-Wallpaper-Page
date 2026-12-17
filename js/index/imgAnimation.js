@@ -141,13 +141,9 @@ function fetchImageWithProgress(url, imgElement) {
                     if (currentPercent > lastLoggedPercent) {
                         lastLoggedPercent = currentPercent; // 更新记录
 
-                        // 更新私有进度条
+                        // 更新私有进度条（PC 端在底部、移动端在顶部，均为横向从左到右加载）
                         if (imgElement.exclusiveBar) {
-                            if (!isMobileLayout) {
-                                imgElement.exclusiveBar.style.transform = `translateX(${-(100 - currentPercent)}vw)`;
-                            } else {
-                                imgElement.exclusiveBar.style.transform = `translateY(${-(100 - currentPercent)}vh)`;
-                            }
+                            imgElement.exclusiveBar.style.transform = `translateX(${-(100 - currentPercent)}vw)`;
                         }
                     }
                 } else {
@@ -360,11 +356,18 @@ function calculateAnimation(imgInfo) {
     // 统一根据图片真实显示大小进行缩放
     let scaleX;
     let scaleY;
+    let rotateDeg = 0;
     if (isMobileLayout) {
-        // 移动端旋转展示
         const mobileRatio = showTags.checked ? 0.87 : 0.90;
-        scaleX = (window.innerWidth * mobileRatio * baseScale) / realImgHeight;
-        scaleY = (window.innerHeight * mobileRatio * baseScale) / realImgWidth;
+        // 移动端仅对横图（宽 > 高）旋转 90° 展示；竖图与方图保持正向不旋转
+        if (naturalRatio > 1) {
+            rotateDeg = 90;
+            scaleX = (window.innerWidth * mobileRatio * baseScale) / realImgHeight;
+            scaleY = (window.innerHeight * mobileRatio * baseScale) / realImgWidth;
+        } else {
+            scaleX = (window.innerWidth * mobileRatio * baseScale) / realImgWidth;
+            scaleY = (window.innerHeight * mobileRatio * baseScale) / realImgHeight;
+        }
     } else {
         // pc端正常展示
         const pcRatio = showTags.checked ? 0.92 : 0.98;
@@ -380,4 +383,5 @@ function calculateAnimation(imgInfo) {
     imgInfo.style.setProperty('--tx', `${moveX}px`);
     imgInfo.style.setProperty('--ty', `${moveY}px`);
     imgInfo.style.setProperty('--scale', scale);
+    imgInfo.style.setProperty('--rotate', `${rotateDeg}deg`);
 }

@@ -2,9 +2,96 @@ const setItemContainer = document.getElementById("setItem");
 
 // 全局变量
 let isAnimating = false;    // 动画锁
+let animTimer = null;       // 动画收尾定时器（支持随时取消，避免状态串扰）
 let cloneEl = null;         // 克隆元素
-let cachedRect = null;      // 缓存的坐标
 let originalActiveTab = null; // 当前真正处于激活态的原生节点
+
+// 销毁已有克隆体，防止路由连续切换产生幽灵残留
+function clearClone() {
+    if (cloneEl) {
+        cloneEl.remove();
+        cloneEl = null;
+    }
+}
+
+// 取消进行中的菜单动画计时与锁
+function cancelMenuAnimation() {
+    if (animTimer) {
+        clearTimeout(animTimer);
+        animTimer = null;
+    }
+    isAnimating = false;
+    setItemContainer.classList.remove("menu-sliding");
+}
+
+// 统一激活设置页签（供点击与路由直达共用；instant=true 时无动画直达终态）
+function activateSettingTab(targetTab, { instant = false } = {}) {
+    if (!targetTab) return;
+
+    // ================PC端逻辑================
+    if (!isMobileLayout) {
+        const activatedTab = setItemContainer.querySelector(".setItem.active");
+        if (activatedTab) activatedTab.classList.remove("active");
+        const waitingTab = setItemContainer.querySelector(".setItem.activeWait");
+        if (waitingTab) waitingTab.classList.remove("activeWait");
+
+        targetTab.classList.add("active");
+        switchContent(targetTab.getAttribute("data-Content"));
+        return;
+    }
+
+    // ================移动端直达终态（刷新/路由直达/返回键）================
+    if (instant) {
+        cancelMenuAnimation();
+        clearClone();
+
+        setItemContainer.querySelectorAll(".setItem").forEach(el => {
+            el.classList.remove("activeWait", "active");
+            el.classList.add("hidden-item");
+        });
+
+        originalActiveTab = targetTab;
+
+        // 瞬间将大菜单置于顶部收起态，避免过渡动画闪烁
+        setItemContainer.classList.add("force-no-transition");
+        setItemContainer.classList.add("shifted");
+        setItemContainer.offsetHeight;
+        setItemContainer.classList.remove("force-no-transition");
+
+        // 使用不受 CSS transform 影响的布局坐标（offset*）构造顶部激活栏克隆体
+        const naturalTop = targetTab.offsetTop;
+        const naturalLeft = targetTab.offsetLeft;
+        const naturalWidth = targetTab.offsetWidth || Math.round(window.innerWidth * 0.8);
+        const naturalHeight = targetTab.offsetHeight || 60;
+
+        cloneEl = targetTab.cloneNode(true);
+        cloneEl.removeAttribute("id");
+        cloneEl.classList.remove("activeWait", "active", "hidden-item", "global-hide");
+        cloneEl.classList.add("clone-item", "active-clone", "force-no-transition");
+
+        cloneEl.style.top = `${naturalTop}px`;
+        cloneEl.style.left = `${naturalLeft}px`;
+        cloneEl.style.width = `${naturalWidth}px`;
+        cloneEl.style.height = `${naturalHeight}px`;
+        cloneEl.style.setProperty('--flip-y', `${-naturalTop}px`);
+
+        const scaleX = window.innerWidth / naturalWidth;
+        const bgEl = cloneEl.querySelector(".setItem-bg");
+        if (bgEl) {
+            bgEl.style.transform = `scaleX(${scaleX})`;
+        }
+
+        document.body.appendChild(cloneEl);
+        cloneEl.offsetHeight;
+        cloneEl.classList.remove("force-no-transition");
+
+        switchContent(targetTab.getAttribute("data-Content"));
+        return;
+    }
+
+    // ================移动端常规动画收起大菜单================
+    closeMenuAnimation(targetTab);
+}
 
 // document监听，因为克隆体会直接 append 到 body 上
 document.addEventListener("click", function(e) {
@@ -14,6 +101,15 @@ document.addEventListener("click", function(e) {
     // 获得点击的元素和克隆元素
     const clickTab = e.target.closest(".setItem");
     const clickClone = e.target.closest(".clone-item");
+
+    // ================移动端大菜单空白处点击：若已有选中页，收起菜单回到当前页================
+    if (isMobileLayout && !clickTab && !clickClone) {
+        const clickedMenuBlank = e.target === setItemContainer || e.target.id === "r1999";
+        if (clickedMenuBlank && originalActiveTab && !setItemContainer.classList.contains("shifted")) {
+            closeMenuAnimation(originalActiveTab);
+        }
+        return;
+    }
 
     // 既没点到菜单也没点到克隆体，直接返回
     if (!clickTab && !clickClone) return;
@@ -25,23 +121,7 @@ document.addEventListener("click", function(e) {
     // ================PC端逻辑================
     if (!isMobileLayout) {
         if (!clickTab) return;
-
-        // 清除原本的高亮状态
-        const activatedTab = setItemContainer.querySelector(".setItem.active");
-        if (activatedTab) {
-            activatedTab.classList.remove("active");
-        }
-        const waitingTab = setItemContainer.querySelector(".setItem.activeWait");
-        if (waitingTab) {
-            waitingTab.classList.remove("activeWait");
-        }
-
-        // 赋予点击的高亮状态
-        clickTab.classList.add("active");
-
-        // 切换设置内容
-        switchContent(clickTab.getAttribute("data-Content"));
-        // 退出，下方为移动端动画，不能执行
+        activateSettingTab(clickTab);
         return;
     }
 
@@ -60,6 +140,8 @@ document.addEventListener("click", function(e) {
 
 // ================关闭全屏菜单================
 function closeMenuAnimation(targetTab) {
+    cancelMenuAnimation();
+    clearClone();
     isAnimating = true; // 上锁
 
     // 删除所有设置项的wait样式与静态落地页可能预置的active样式
@@ -67,21 +149,24 @@ function closeMenuAnimation(targetTab) {
         el.classList.remove("activeWait", "active");
     });
 
-    // 获取坐标快照
-    cachedRect = targetTab.getBoundingClientRect();
+    // 使用不受 CSS transform 影响的布局坐标，防止入场动画未结束时测量错位
+    const naturalTop = targetTab.offsetTop;
+    const naturalLeft = targetTab.offsetLeft;
+    const naturalWidth = targetTab.offsetWidth || Math.round(window.innerWidth * 0.8);
+    const naturalHeight = targetTab.offsetHeight || 60;
     originalActiveTab = targetTab;
 
     // 生成克隆体
     cloneEl = targetTab.cloneNode(true);
     cloneEl.removeAttribute("id"); // 移除克隆体的重复 ID(多语言系统)
-    cloneEl.classList.remove("activeWait", "active", "hidden-item"); // 清理可能残留的状态类
+    cloneEl.classList.remove("activeWait", "active", "hidden-item", "global-hide"); // 清理可能残留的状态类
     cloneEl.classList.add("clone-item");
 
     // 初始化克隆体坐标
-    cloneEl.style.top = `${cachedRect.top}px`;
-    cloneEl.style.left = `${cachedRect.left}px`;
-    cloneEl.style.width = `${cachedRect.width}px`;
-    cloneEl.style.height = `${cachedRect.height}px`;
+    cloneEl.style.top = `${naturalTop}px`;
+    cloneEl.style.left = `${naturalLeft}px`;
+    cloneEl.style.width = `${naturalWidth}px`;
+    cloneEl.style.height = `${naturalHeight}px`;
 
     document.body.appendChild(cloneEl);
 
@@ -92,16 +177,16 @@ function closeMenuAnimation(targetTab) {
     setItemContainer.querySelectorAll(".setItem").forEach(item => {
         item.classList.add("hidden-item");
     });
-    // 给予设置背景展开样式
-    setItemContainer.classList.add("shifted");
+    // 给予设置背景收起样式（使用 menu-sliding 与克隆体同步 250ms ease）
+    setItemContainer.classList.add("menu-sliding", "shifted");
 
     // 克隆体位移动画
     cloneEl.classList.add("clone-animating");
     // 移动到顶部
-    cloneEl.style.setProperty('--flip-y', `-${cachedRect.top}px`);
+    cloneEl.style.setProperty('--flip-y', `${-naturalTop}px`);
 
     // 宽度要占满屏幕
-    const scaleX = window.innerWidth / cachedRect.width;
+    const scaleX = window.innerWidth / naturalWidth;
     const bgEl = cloneEl.querySelector(".setItem-bg");
     if (bgEl) {
         bgEl.style.transform = `scaleX(${scaleX})`;
@@ -114,14 +199,17 @@ function closeMenuAnimation(targetTab) {
     switchContent(targetTab.getAttribute("data-Content"));
 
     // 关闭动画锁
-    setTimeout(() => {
+    animTimer = setTimeout(() => {
+        setItemContainer.classList.remove("menu-sliding");
         isAnimating = false;
+        animTimer = null;
     }, 260);
 }
 
 // ================展开全屏菜单================
 function openMenuAnimation() {
     if (!cloneEl || !originalActiveTab) return;
+    cancelMenuAnimation();
     // 开启动画锁
     isAnimating = true;
 
@@ -137,7 +225,8 @@ function openMenuAnimation() {
         bgEl.style.transform = `scaleX(1)`;
     }
 
-    // 展开菜单
+    // 展开菜单（使用 menu-sliding 与克隆体同步 250ms ease）
+    setItemContainer.classList.add("menu-sliding");
     setItemContainer.classList.remove("shifted");
 
     // 除了要激活的菜单，其他的都是平滑出现
@@ -148,7 +237,7 @@ function openMenuAnimation() {
     });
 
     // 等待动画，让实体菜单准备好
-    setTimeout(() => {
+    animTimer = setTimeout(() => {
         if (originalActiveTab) {
             // 临时关闭动画
             originalActiveTab.classList.add('force-no-transition');
@@ -165,13 +254,12 @@ function openMenuAnimation() {
         }
 
         // 销毁克隆体，显出完全一样的实体元素
-        if (cloneEl) {
-            cloneEl.remove();
-            cloneEl = null;
-        }
+        clearClone();
 
+        setItemContainer.classList.remove("menu-sliding");
         // 关闭动画锁
         isAnimating = false;
+        animTimer = null;
     }, 250);
 }
 

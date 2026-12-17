@@ -18,46 +18,47 @@ function openGuide() {
     requestScrollLock(lockID);
 }
 
-// 初始化页面：决定使用什么语言，以及是否弹引导页
-async function initLanguage() {
-    const pathStartsWithEN = window.location.pathname.startsWith('/en');
+// 常见搜索引擎与社交卡片爬虫 UA 判定（保护静态中/英文落地页 SEO，爬虫严格按 URL 路径渲染）
+const BOT_UA_RE = /bot|crawler|spider|slurp|mediapartners|facebookexternalhit|whatsapp|telegrambot|discordbot|twitterbot|linkedinbot|embedly|quora link preview|pinterest|applebot|duckduckbot|yandex|baiduspider|sogou|bytespider|petalbot/i;
+
+function isSearchBot() {
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+    return BOT_UA_RE.test(ua);
+}
+
+// 识别浏览器语言：中文系（zh / zh-CN / zh-TW / zh-HK 等）→ "zh"，其余一律 → "en"
+function detectBrowserLanguage() {
+    const browserLang = (typeof navigator !== 'undefined' && navigator.language) ? navigator.language : '';
+    return browserLang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+// 统一语言决策函数（供 guide.js 初始化与 i18n.js 同步初值共用，避免竞态）：
+// 1. 爬虫：严格按 URL 路径（/en → en，其余 → zh），不读写 localStorage
+// 2. 老用户（localStorage 有合法偏好）：无条件以本地偏好为准（跨语言分享链接自动切回熟悉语言，且绝不覆盖偏好）
+// 3. 纯新用户（localStorage 为空）：按浏览器语言自动识别（zh* → zh，其余 → en）
+function resolveTargetLanguage() {
+    if (isSearchBot()) {
+        return /^\/en(\/|$)/.test(window.location.pathname) ? 'en' : 'zh';
+    }
     const localLang = localStorage.getItem("preferredLanguage");
+    if (localLang === 'zh' || localLang === 'en') {
+        return localLang;
+    }
+    return detectBrowserLanguage();
+}
 
-    let targetLang = "zh"; // 默认兜底语言
-    let shouldShowGuide = false; // 是否显示引导页
+// 初始化页面：根据爬虫/本地偏好/浏览器语言自动决定语言（不再首次自动弹引导页，用户可随时在设置中手动切换）
+async function initLanguage() {
+    const bot = isSearchBot();
+    const localLang = bot ? null : localStorage.getItem("preferredLanguage");
+    const targetLang = resolveTargetLanguage();
 
-    // 逻辑判定开始（基于虚拟目录 /en/ 替代旧的 ?lang=en 参数）
-    if (pathStartsWithEN) {
-        // 场景 A：路径明确为 /en/ → 英文环境（比如通过分享链接 /en/ 进入）
-        // 最高优先级！无条件信任路径，存入本地，且【不弹引导页】
-        targetLang = "en";
+    // 纯新真实用户首次访问：将自动识别结果写入 localStorage，后续均以存储偏好为准
+    if (!bot && localLang !== 'zh' && localLang !== 'en') {
         localStorage.setItem("preferredLanguage", targetLang);
-        shouldShowGuide = false;
-    }
-    else if (localLang === "en") {
-        // 场景 B：路径是 /，但 localStorage 存的是 "en" → 老用户回访
-        // 静默更新地址栏为 /en/，保持路径与语言一致（保留当前子路径与查询参数）
-        const currentPath = window.location.pathname.replace(/^\/en(?=\/|$)/, '');
-        history.replaceState(null, '', '/en' + currentPath + window.location.search);
-        targetLang = "en";
-        shouldShowGuide = false;
-    }
-    else if (localLang) {
-        // 场景 C：有本地缓存且是中文 → 老用户回访
-        // 使用缓存，且【不弹引导页】
-        targetLang = localLang;
-        shouldShowGuide = false;
-    }
-    else {
-        // 场景 D：没有缓存（纯新用户直接访问首页）
-        // 暂定默认中文，并且【弹出引导页】让用户自己选
-        targetLang = "zh";
-        shouldShowGuide = true;
     }
 
-    // --- 逻辑判定结束，开始执行 UI 和 数据渲染 ---
-
-    // 1. 同步语言选择框的 UI 状态
+    // 1. 同步语言选择框（设置 → 切换语言弹窗）的 UI 状态
     if (targetLang === "en") {
         optionEN.checked = true;
         choiceENApper.classList.add("checked");
@@ -68,14 +69,9 @@ async function initLanguage() {
         choiceENApper.classList.remove("checked");
     }
 
-    // 2. 核心：执行语言切换并拉取数据
+    // 2. 核心：执行语言切换、地址栏同步并拉取语言包渲染
     // 页面初始化阶段用 replaceState，避免历史记录里多出一条相同页面
     await switchLanguage(targetLang, true);
-
-    // 3. 决定是否显示引导页
-    if (shouldShowGuide) {
-        openGuide();
-    }
 }
 
 // 选择语言和保存设置

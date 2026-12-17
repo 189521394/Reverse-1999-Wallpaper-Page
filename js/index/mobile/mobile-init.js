@@ -2,8 +2,14 @@
 const mobileQuery = window.matchMedia('(max-width: 768px)');
 let isMobileLayout = mobileQuery.matches;
 
+// 禁用浏览器自动滚动恢复，防止在移动端“筛选”页刷新后跳回“浏览”页下方
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
 // 切换到主页（静态设置落地页初始已打开设置面板，直接高亮“设置”避免闪烁）
 document.addEventListener('DOMContentLoaded', () => {
+    window.scrollTo(0, 0);
     const isSettingOpen = document.getElementById("setBackground")?.classList.contains("show");
     document.getElementById(isSettingOpen ? "set" : "wallpaper").classList.add("active");
 });

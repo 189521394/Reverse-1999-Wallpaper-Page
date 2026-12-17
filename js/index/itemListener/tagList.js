@@ -1,12 +1,16 @@
-// 定义滑块跳转函数
+// 定义滑块跳转函数（使用 getBoundingClientRect 计算亚像素级精确位置，避免 offsetTop/offsetHeight 取整偏差）
 function moveSliderTo(element) {
-    let slider = document.getElementById("activeSlider");
+    const slider = document.getElementById("activeSlider");
+    const tagList = document.getElementById("tagList");
+    const elRect = element.getBoundingClientRect();
+    const listRect = tagList.getBoundingClientRect();
 
-    // 设置滑块的height
-    slider.style.height = element.offsetHeight + "px";
+    // 相对 #tagList 内边距框（含滚动偏移、扣除顶部边框）的精确 Y 坐标
+    const exactTop = elRect.top - listRect.top - tagList.clientTop + tagList.scrollTop;
 
-    // 将 top 替换为 transform: translateY
-    slider.style.transform = `translateY(${element.offsetTop}px)`;
+    // 设置滑块的 height 与位移
+    slider.style.height = `${elRect.height}px`;
+    slider.style.transform = `translateY(${exactTop}px)`;
 }
 
 // ================= 定义获取标签函数 =================

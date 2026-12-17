@@ -3,6 +3,7 @@
     --tx: 0px;
     --ty: 0px;
     --scale: 1;
+    --rotate: 0deg;
 }
 
 /*控制每张图片的大小样式*/

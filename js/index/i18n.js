@@ -11,8 +11,12 @@ if (typeof DATA_PATHS === 'undefined') {
 let currentLangPack = {};
 
 function getInitialLanguage() {
-    // 基于虚拟目录 /en/ 判定语言，替代旧的 ?lang=en 参数方式
-    if (window.location.pathname.startsWith('/en')) {
+    // 复用 guide.js 的统一语言决策（爬虫按路径、老用户按 localStorage、新用户按浏览器语言）
+    if (typeof resolveTargetLanguage === 'function') {
+        return resolveTargetLanguage();
+    }
+    // 兜底：若独立加载 i18n.js 未引入 guide.js，保持按路径与本地偏好判定
+    if (/^\/en(\/|$)/.test(window.location.pathname)) {
         return 'en';
     }
     return localStorage.getItem("preferredLanguage") || "zh";
@@ -322,9 +326,8 @@ function applyLanguage(translations) {
 async function switchLanguage(lang, replaceHistory = false) {
     // 修改 <html> 标签的 lang 属性
     document.documentElement.lang = lang;
-    // 更新全局变量
-    currentLanguage = localStorage.getItem("preferredLanguage") || "zh";
-    // 存储的函数写在上层函数，这个函数不会被裸调用
+    // 更新全局变量（直接以传入的 lang 为准，避免爬虫不写 localStorage 时被误重置）
+    currentLanguage = lang;
 
     // 动态修改地址栏 URL（基于虚拟目录 /en/ 替代旧的 ?lang=en 参数）
     // 保留当前子路径（如 /c/vertin/ ↔ /en/c/vertin/），同时保留查询参数
