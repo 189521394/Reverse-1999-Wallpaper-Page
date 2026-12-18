@@ -20,6 +20,7 @@ R9 Wallpaper 版本更新总控工作流脚本。
 """
 
 import argparse
+import fnmatch
 import json
 import subprocess
 import sys
@@ -35,16 +36,22 @@ except Exception:
 
 # ================= 配置区 =================
 # 运行模式：
-#   "prepare" -> 阶段一：拉上游 -> 压缩缩略图 -> 自动扫描索引新版本 -> 计算色调
+#   "prepare" -> 阶段一：手机增量拉取/解包(或拉上游) -> 自动扫描索引新版本 -> 按 Filter.json 压缩缩略图 -> 计算色调
 #   "check"   -> 只读体检：检查缺图/缺缩略图/空 tone/未注册标签/缺 slug（不改任何文件）
-#   "publish" -> 阶段二：补 slug -> 同步 schema -> 体检 -> build.py 构建 -> R2 上传 -> 可选预览
-MODE = "check"
+#   "publish" -> 阶段二：补 slug -> 同步 schema -> 兜底增量压缩 -> 体检 -> build.py 构建 -> R2 上传 -> 可选预览
+MODE = "publish"
+
+# 阶段一素材来源：
+#   "unpack" -> 默认：连接手机，通过 ADB + localhash 增量拉取并自解包（unpack_r1999.py）
+#   "github" -> 备用：从 GitHub 上游仓库拉取（sync_upstream.py）
+SYNC_SOURCE = "unpack"
 
 # 断点续跑控制：
 #   None -> 自动检测上次是否中断；若上次中途失败，会询问“从断点继续”或“从头重跑”
 #   也可手动填写步骤 ID 直接从该步开跑：
-#     prepare 可选: "sync", "compress", "index", "tone"
-#     publish 可选: "slugs", "schema", "check", "build", "upload", "preview"
+#     prepare (unpack) 可选: "pull", "unpack", "index", "compress", "tone"
+#     prepare (github) 可选: "sync", "index", "compress", "tone"
+#     publish 可选: "slugs", "schema", "compress", "check", "build", "upload", "preview"
 START_FROM = None
 
 # 演练模式：True 时只展示将要执行的操作与差异，不修改任何业务文件、不上传 R2
@@ -68,6 +75,8 @@ RESOURCE_DIR = PROJECT_ROOT / "resource"
 FILTER_JSON_PATH = PROJECT_ROOT / "Filter.json"
 TAG_DATA_PATH = PROJECT_ROOT / "lang" / "tagData.json"
 STATE_FILE = PROJECT_ROOT / ".workflow_state.json"
+NEW_FILES_STATE = PROJECT_ROOT / ".workflow_new_files.json"
+INDEXIGNORE_PATH = PROJECT_ROOT / ".indexignore"
 
 # SEO 落地页分类与汇总标签（与 tools/build.py、tools/add_slugs.py 保持一致）
 SEO_CATEGORIES = ("character", "versionCode", "mainLine", "event", "anecdote")
@@ -97,9 +106,37 @@ def save_state(state: dict) -> None:
 
 
 def clear_state() -> None:
-    """全部步骤成功后清理断点文件"""
+    """全部步骤成功后清理断点文件与临时新增清单"""
     if STATE_FILE.exists():
         STATE_FILE.unlink(missing_ok=True)
+    if NEW_FILES_STATE.exists():
+        NEW_FILES_STATE.unlink(missing_ok=True)
+
+
+def load_indexignore_patterns() -> list[str]:
+    """读取 .indexignore 永久忽略索引规则（相对于 resource/singlebg/storybg/）"""
+    patterns: list[str] = []
+    if not INDEXIGNORE_PATH.is_file():
+        return patterns
+    for line in INDEXIGNORE_PATH.read_text(encoding="utf-8").splitlines():
+        s = line.strip().replace("\\", "/").lstrip("/")
+        if not s or s.startswith("#"):
+            continue
+        for pref in ("resource/singlebg/storybg/", "singlebg/storybg/", "storybg/"):
+            if s.lower().startswith(pref):
+                s = s[len(pref):]
+                break
+        patterns.append(s.lower())
+    return patterns
+
+
+def is_index_ignored(rel_from_root: str, patterns: list[str]) -> bool:
+    if not patterns:
+        return False
+    s = rel_from_root.replace("\\", "/").lower()
+    pref = "resource/singlebg/storybg/"
+    key = s[len(pref):] if s.startswith(pref) else s
+    return any(fnmatch.fnmatch(key, pat) for pat in patterns)
 
 
 # ═══════════════════════════════════════════════════════════
@@ -257,12 +294,20 @@ def run_health_check() -> int:
 
     # 提示性检查（不阻断）
     print("\n--- 提示性信息（不阻断发布） ---")
+    ignore_patterns = load_indexignore_patterns()
     unindexed_pngs = []
+    root_scattered_pngs = []
     story_base = RESOURCE_DIR / "singlebg" / "storybg"
     for parent in ("story_atcg", "story_bg"):
         parent_dir = story_base / parent
         if not parent_dir.is_dir():
             continue
+        for png in sorted(parent_dir.glob("*.png")):
+            if "zone" in png.stem.lower():
+                continue
+            rel = png.relative_to(PROJECT_ROOT).as_posix()
+            if rel not in seen_files and not is_index_ignored(rel, ignore_patterns):
+                root_scattered_pngs.append(rel)
         for child in sorted(parent_dir.iterdir()):
             if not child.is_dir() or child.name in CHECK_IGNORE_DIRS:
                 continue
@@ -270,17 +315,24 @@ def run_health_check() -> int:
                 if "zone" in png.stem.lower():
                     continue
                 rel = png.relative_to(PROJECT_ROOT).as_posix()
-                if rel not in seen_files:
+                if rel not in seen_files and not is_index_ignored(rel, ignore_patterns):
                     unindexed_pngs.append(rel)
 
     if unindexed_pngs:
-        print(f"  ℹ️ 本地存在 {len(unindexed_pngs)} 张未索引 PNG（已排除 zone 与 {CHECK_IGNORE_DIRS}）：")
+        print(f"  ℹ️ 本地存在 {len(unindexed_pngs)} 张未索引 PNG（已排除 zone、{CHECK_IGNORE_DIRS} 与 .indexignore）：")
         for p in unindexed_pngs[:10]:
-            print(f"     - {p}")
+            print(f"     - {(PROJECT_ROOT / p).resolve().as_uri()}")
         if len(unindexed_pngs) > 10:
             print(f"     ... 其余 {len(unindexed_pngs) - 10} 张已省略")
     else:
-        print("  ℹ️ 无未索引的版本 PNG。")
+        print("  ℹ️ 无未索引的版本 PNG（已排除 .indexignore）。")
+
+    if root_scattered_pngs:
+        print(f"  ℹ️ 发现 {len(root_scattered_pngs)} 张位于 story_atcg/story_bg 根目录的散落 PNG（仅提醒，请人工核对）：")
+        for p in root_scattered_pngs[:10]:
+            print(f"     - {(PROJECT_ROOT / p).resolve().as_uri()}")
+        if len(root_scattered_pngs) > 10:
+            print(f"     ... 其余 {len(root_scattered_pngs) - 10} 张已省略")
 
     orphan_thumbs = []
     thumbs_singlebg = RESOURCE_DIR / "thumbnails" / "singlebg"
@@ -312,8 +364,34 @@ def run_health_check() -> int:
 # 工作流步骤定义
 # ═══════════════════════════════════════════════════════════
 
-def build_steps(mode: str, dry_run: bool, proxy_url: str | None, preview_image_source: str) -> list[tuple[str, str, callable]]:
+def build_steps(
+    mode: str,
+    dry_run: bool,
+    proxy_url: str | None,
+    preview_image_source: str,
+    sync_source: str = "unpack",
+) -> list[tuple[str, str, callable]]:
     """返回指定模式对应的有序步骤列表: [(step_id, title, func), ...]"""
+
+    def step_pull() -> int:
+        args = ["--adb-pull"]
+        if dry_run:
+            args.append("--dry-run")
+        return run_py_script(RESOURCE_DIR / "unpack_r1999.py", args)
+
+    def step_unpack() -> int:
+        args = [
+            "--scan",
+            "--extract",
+            "--sync-singlebg",
+            "--filter",
+            "singlebg/storybg",
+            "--new-files-out",
+            str(NEW_FILES_STATE),
+        ]
+        if dry_run:
+            args.append("--dry-run")
+        return run_py_script(RESOURCE_DIR / "unpack_r1999.py", args)
 
     def step_sync() -> int:
         args = []
@@ -330,7 +408,9 @@ def build_steps(mode: str, dry_run: bool, proxy_url: str | None, preview_image_s
         return run_py_script(RESOURCE_DIR / "compress_bg.py", args)
 
     def step_index() -> int:
-        args = ["--dry-run"] if dry_run else []
+        args = ["--new-files", str(NEW_FILES_STATE)]
+        if dry_run:
+            args.append("--dry-run")
         return run_py_script(SCRIPT_DIR / "index_new_version.py", args)
 
     def step_tone() -> int:
@@ -377,10 +457,18 @@ def build_steps(mode: str, dry_run: bool, proxy_url: str | None, preview_image_s
         )
 
     if mode == "prepare":
+        if sync_source == "unpack":
+            return [
+                ("pull", "从手机增量拉取更新包 (unpack_r1999.py --adb-pull)", step_pull),
+                ("unpack", "增量解包剧情 CG 并同步到 singlebg/ (unpack_r1999.py)", step_unpack),
+                ("index", "自动扫描并索引新版本图片 (index_new_version.py)", step_index),
+                ("compress", "按 Filter.json 增量生成 WebP 缩略图 (compress_bg.py)", step_compress),
+                ("tone", "多线程分析新图片色调 (update_tone.py)", step_tone),
+            ]
         return [
             ("sync", "从上游仓库增量同步素材 (sync_upstream.py)", step_sync),
-            ("compress", "增量生成 WebP 缩略图 (compress_bg.py)", step_compress),
             ("index", "自动扫描并索引新版本图片 (index_new_version.py)", step_index),
+            ("compress", "按 Filter.json 增量生成 WebP 缩略图 (compress_bg.py)", step_compress),
             ("tone", "多线程分析新图片色调 (update_tone.py)", step_tone),
         ]
     if mode == "check":
@@ -391,9 +479,10 @@ def build_steps(mode: str, dry_run: bool, proxy_url: str | None, preview_image_s
         return [
             ("slugs", "为新增词条生成永久 slug (add_slugs.py)", step_slugs),
             ("schema", "兜底同步 schemas.json (gen_schema.py)", step_schema),
+            ("compress", "按 Filter.json 兜底增量压缩缩略图 (compress_bg.py)", step_compress),
             ("check", "全量只读健康体检（发布前门禁）", step_check),
             ("build", "执行生产构建校验 (build.py)", step_build),
-            ("upload", "比对并上传新图到 Cloudflare R2 (upload.py)", step_upload),
+            ("upload", "按 Filter.json 比对并上传新图到 Cloudflare R2 (upload.py)", step_upload),
             ("preview", "本地 build 模式验收预览 (runServer.py)", step_preview),
         ]
     raise ValueError(f"不支持的运行模式: {mode}")
@@ -456,12 +545,14 @@ def resolve_start_index(mode: str, steps: list[tuple[str, str, callable]], start
 def main() -> int:
     parser = argparse.ArgumentParser(description="R9 Wallpaper 版本更新总控工作流")
     parser.add_argument("mode", nargs="?", choices=["prepare", "check", "publish"], default=None, help="覆盖顶部 MODE")
+    parser.add_argument("--source", choices=["unpack", "github"], default=None, help="覆盖顶部 SYNC_SOURCE（仅 prepare 模式有效）")
     parser.add_argument("--from", dest="start_from", type=str, default=None, help="覆盖顶部 START_FROM，指定起始步骤 ID")
     parser.add_argument("--dry-run", action="store_true", help="开启演练模式（不修改文件、不上传）")
     parser.add_argument("--reset", action="store_true", help="忽略并清除上次保存的断点记录，从头执行")
     args = parser.parse_args()
 
     mode = args.mode or MODE
+    sync_source = args.source or SYNC_SOURCE
     start_from = args.start_from if args.start_from is not None else START_FROM
     dry_run = args.dry_run or DRY_RUN
 
@@ -469,10 +560,17 @@ def main() -> int:
         print(f"❌ 找不到素材仓库目录: {RESOURCE_DIR}", file=sys.stderr)
         return 1
 
-    steps = build_steps(mode, dry_run=dry_run, proxy_url=PROXY_URL, preview_image_source=PREVIEW_IMAGE_SOURCE)
+    steps = build_steps(
+        mode,
+        dry_run=dry_run,
+        proxy_url=PROXY_URL,
+        preview_image_source=PREVIEW_IMAGE_SOURCE,
+        sync_source=sync_source,
+    )
 
     print("=" * 60)
-    print(f"  R9 Wallpaper 版本更新工作流 | 模式: [{mode}]" + (" [DRY-RUN]" if dry_run else ""))
+    source_tag = f" | 来源: [{sync_source}]" if mode == "prepare" else ""
+    print(f"  R9 Wallpaper 版本更新工作流 | 模式: [{mode}]{source_tag}" + (" [DRY-RUN]" if dry_run else ""))
     print(f"  Python 解释器: {sys.executable}")
     print("=" * 60)
 

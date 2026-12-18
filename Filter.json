@@ -11098,5 +11098,490 @@
     "file": "resource/singlebg/storybg/story_bg/4_1/4_1_bg_16.png",
     "tags": ["4.1", "所有活动", "亚特兰蒂斯谋杀案", "背景图像"],
     "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_01.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_02.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_03.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_04.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_05.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_06.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_07.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_08.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_09.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_10.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-高", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_11.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_12.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_13.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-强", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_14.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-强", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_15.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_18.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-高", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_19.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-相似"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_20.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-冷色", "色彩-对比"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_21.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_22.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_23.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_24.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_25.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_27.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_28.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_29.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_30.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_31.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_32.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-高", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_33.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-相似"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_34.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_35.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_36.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-强", "明暗调-中", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_37.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_38.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_39.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_40.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_41.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_42.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_43.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-强", "明暗调-中", "色温-冷色", "色彩-相似"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_44.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_45.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_46.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_47.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_48.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_49.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_52.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_53.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_54.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_55.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_57.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-互补"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_58.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_59.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_at_ys_mingmingri.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-高", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_atcg/4_2/4_2_story_mask.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-高", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_1.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_10.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_11.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_12.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_13.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_14.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-强", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_15.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_16.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_17.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_18.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_19.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_2.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_20.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_21.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_22.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_24.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_25.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_26.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-强", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_27.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_28.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_29.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_3.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_30.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_31.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-强", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_32.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-强", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_33.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-强", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_34.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_35.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_36.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_37.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-冷色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_38.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_39.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_4.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_40.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_41.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_5.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_6.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-中", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_7.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_8.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-低", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/4_2/4_2_bg_9.png",
+    "tags": ["4.2", "所有主线", "荒野或仙境", "背景图像"],
+    "tone": ["饱和度-高", "对比度-弱", "明暗调-低", "色温-暖色", "色彩-单调"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/1_7/1_7_bg_fenlipaizhanting4.png",
+    "tags": ["1.7", "所有主线", "今夜星光灿烂", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
+  },
+  {
+    "file": "resource/singlebg/storybg/story_bg/1_9/1_9_bg_daoyu_shatan_hongzha3.png",
+    "tags": ["1.9", "所有主线", "孤独之歌", "背景图像"],
+    "tone": ["饱和度-低", "对比度-弱", "明暗调-中", "色温-中性"]
   }
 ]

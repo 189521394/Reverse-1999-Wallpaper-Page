@@ -288,8 +288,11 @@ const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' ||
 
 ## Python 资源处理脚本
 
+- **`resource/unpack_r1999.py`** — 本地手机自解包与增量更新脚本（`tools/workflow.py` 阶段一默认来源）。通过 ADB + `localhash` 增量拉取手机变更的 `.dat`（拉完提示安全拔线），内存剥离 `UnityFS\x00` 前 1–8 字节随机前缀、自动合并 `modules/dlc_share/singlebg/storybg/` 路径，无损解包到 `resource/Unpacked/` 并安全增量同步到 `resource/singlebg/`（尊重 `.syncignore`、只增不删、加密变动自动熔断）。依赖 `UnityPy`、`Pillow`、`astc-encoder-py`。
+- **`resource/sync_upstream.py`** — 备用上游同步脚本（`tools/workflow.py` 中 `SYNC_SOURCE = "github"` 时启用），从 `myssal/Reverse-1999-CN-Asset` 增量同步 `story_atcg` / `story_bg`。
 - **`resource/compress_bg.py`** — 将 `singlebg/` 中的 PNG 批量转换为 WebP 缩略图（最大 600×600，质量 80）。使用 `ProcessPoolExecutor` 并行压缩。自动跳过目标文件比源文件新的情况（增量压缩）。
 - **`resource/upload.py`** — 将本地 `thumbnails/` 和 `singlebg/` 同步到 Cloudflare R2（兼容 S3 API）。通过文件存在性 + 文件大小进行差异比对，上传前需人工确认。依赖 `boto3`。
+- **`tools/workflow.py`** — 版本更新总控工作流（`prepare` / `check` / `publish`，支持断点续跑与 `--dry-run`）。阶段一默认走本地自解包链路：`pull` → `unpack` → `compress` → `index` → `tone`。
 - **`tools/update_tone.py`** — 对 Filter.json 中缺失 `tone` 的条目进行颜色分析并补充色调标签。依赖 `opencv-python`、`numpy`、`scikit-learn`。
 - **`tools/add_slugs.py`** — 为 tagData.json 中缺失 `slug` 的词条批量生成 slug（西里尔转写、重音剥离、分类内去重）。幂等，跳过已有 slug。
 - **`tools/index_new_version.py`** — 交互式脚本，为指定版本目录（如 `3_8`）的新图片自动生成 Filter.json 条目。自动将 `*_*` 格式转换为 `*.*` 版本号。扫描 `story_atcg/` 和 `story_bg/` 下未索引的 PNG，过滤 `_zone` 变体文件。生成条目后追加写入 Filter.json。

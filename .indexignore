@@ -1,0 +1,11 @@
+# 永久忽略索引的历史图片（不收录进 Filter.json）
+# tools/index_new_version.py 与 tools/workflow.py check 均会跳过此清单中的文件
+# 路径相对于 resource/singlebg/storybg/，支持通配符（*、?）
+
+story_atcg/1.4/1_4_at_63.png
+story_atcg/1.4/1_4_at_huaibiao.png
+story_atcg/1_9/1_9_at_yanmie.png
+story_atcg/2_6/2_6_at_lishi_*.png
+story_atcg/2_7/2_7_at_chengjidan.png
+story_atcg/2_7/2_7_at_taotuodemen.png
+story_atcg/3_7/3_7_at_50.png
