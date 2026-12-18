@@ -127,8 +127,6 @@
     <script src="/js/index/itemListener/addTagFromPic.js" defer></script>
 
     <!--====================数据操作，显示逻辑====================-->
-    <!--把json文件加载到内存，优化筛选速度-->
-    <script src="/js/index/dataOperationsLayer/loadToMemory.js" defer></script>
     <!--获取筛选结果-->
     <script src="/js/index/dataOperationsLayer/getURL.js" defer></script>
     <!--获取标签集-->
@@ -246,8 +244,9 @@
     <!--加载选项列表-->
     <!--列表内有函数引用，写到最后-->
     <script src="/js/index/userSettings/SETTINGS_CONFIG.js" defer></script>
-    <!--分享按钮-->
+    <!--分享按钮与路由控制器-->
     <script src="/js/index/share.js" defer></script>
+    <script src="/js/index/router.js" defer></script>
     <!--纹理叠加-->
     <link rel="stylesheet" href="/css/index/texture.css">
     <!--=============================================↑CSS和JS部分↑=============================================-->
@@ -669,11 +668,22 @@
     <div id="toTop" class="hide" onclick="toTop('location0')">
         ↑<!--回到顶部-->
     </div>
-    <div id="download" class="hide" onclick="download()">
-        ↓<!--下载文件-->
+    <div id="download" class="hide" onclick="download()" aria-label="下载">
+        <!--下载文件-->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="12" y1="3" x2="12" y2="14.5"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="4" y1="20" x2="20" y2="20"/>
+        </svg>
     </div>
     <!--大图分享-->
-    <div id="imgShare" class="hide" onclick="shareImg()">↗</div>
+    <div id="imgShare" class="hide" onclick="shareImg()" aria-label="分享">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M10 4H4v16h16v-6"/>
+            <line x1="10.5" y1="13.5" x2="19.5" y2="4.5"/>
+            <polyline points="14 4 20 4 20 10"/>
+        </svg>
+    </div>
     <!--轻提示气泡（分享结果反馈，样式见 CSS）-->
     <div id="toast" class="hide"></div>
     <!--进度条模板-->

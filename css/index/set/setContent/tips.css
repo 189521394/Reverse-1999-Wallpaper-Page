@@ -21,7 +21,7 @@
 }
 
 /*群组文本允许鼠标选中复制*/
-#qqText, #tgText, #tgLink, #qqLink {
+#qqText, #tgText {
     user-select: text;
 }
 

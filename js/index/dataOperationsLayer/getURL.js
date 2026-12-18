@@ -1,5 +1,7 @@
-// 定义 R2 域名
-const R2_DOMAIN = "https://img.r9wallpaper.org";
+// 定义 R2 域名（优先读取构建注入的 DATA_PATHS.r2Domain，支持 build 模式本地无侵入切换）
+const R2_DOMAIN = (typeof DATA_PATHS !== 'undefined' && typeof DATA_PATHS.r2Domain === 'string')
+    ? DATA_PATHS.r2Domain
+    : "https://img.r9wallpaper.org";
 
 async function loadURL(targetTagDisplayWords) {
     const isPrecise = document.getElementById("preciseScreening").checked;

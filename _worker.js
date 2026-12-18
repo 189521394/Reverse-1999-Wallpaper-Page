@@ -1,5 +1,6 @@
 // 构建时由 tools/build.py 注入：
-// const PIC_ID_TO_THUMB = { "ATCG_xxx": ["resource/thumbnails/...webp", "中文短标题", "English Short Title"], ... };
+// const PIC_DIRS = ["resource/thumbnails/singlebg/story_atcg/4_2/", ...];
+// const PIC_ID_TO_THUMB = { "ATCG_xxx": [dirIdx, "中文短标题", "English Short Title"], ... };
 
 export default {
     async fetch(request, env) {
@@ -32,7 +33,9 @@ export default {
                 return new Response('Not Found', { status: 404 });
             }
 
-            const [thumbPath, zhTitle, enTitle] = picInfo;
+            const [dirIdx, zhTitle, enTitle] = picInfo;
+            const baseName = picId.slice(picId.indexOf('_') + 1);
+            const thumbPath = PIC_DIRS[dirIdx] + baseName + '.webp';
             const shortTitle = isEn ? enTitle : zhTitle;
             const ogImage = 'https://img.r9wallpaper.org/' + thumbPath;
             const pageTitle = `${shortTitle} | Reverse: 1999 Wallpaper (${picId})`;

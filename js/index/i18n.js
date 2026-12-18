@@ -3,7 +3,9 @@ if (typeof DATA_PATHS === 'undefined') {
     var DATA_PATHS = {
         filter: '/Filter.json',
         tagData: '/lang/tagData.json',
-        lang: {}
+        lang: {},
+        isCompiled: false,
+        r2Domain: ''
     };
 }
 
@@ -41,14 +43,15 @@ window.getPicIdFromFile = function (filePath) {
 // 单图 ID → 图片数据条目 的 O(1) 反查表，initData() 完成后构建
 window.picIdToFileMap = {};
 
-// 判断当前是否在本地运行 (localhost/局域网调试)
+// 判断当前是否在本地源码模式运行（生产打包产物 isCompiled=true，即使本地预览也走线上已编译逻辑）
 const hostname = window.location.hostname;
-const isLocal =
+const isLocal = !DATA_PATHS.isCompiled && (
     hostname === 'localhost' ||
     hostname === '127.0.0.1' ||
     hostname.startsWith('10.') ||
     hostname.startsWith('172.') ||
-    hostname.startsWith('192.168.');
+    hostname.startsWith('192.168.')
+);
 
 // 动态更新 og:url 为当前完整 URL（含查询参数），确保社交分享卡片携带筛选状态
 (function updateOgUrl() {

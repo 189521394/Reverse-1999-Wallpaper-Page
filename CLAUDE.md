@@ -53,17 +53,17 @@ WebStorm 把项目放在子路径下（如 `http://localhost:63342/ProjectName/`
 将源码目录打包到 `dist/`，流程：
 
 1. **编译 `Filter.json`**：将标签从中文文本清洗为纯 ID（查 `lang/tagData.json` 字典），用 `separators=(',', ':')` 紧凑输出。同时验证所有标签和色调均已注册，未注册则中断构建。
-2. **合并 JS/CSS**：将 HTML 中所有 `<link href="/css/...">` 和 `<script src="/js/...">` 引用合并为单个 `bundle_*.css` + `bundle_*.js`，做基础压缩（去注释、去多余空行）。支持 `index.html`、`propaganda.html`、`404.html` 三个页面。
+2. **合并 JS/CSS**：将 HTML 中所有 `<link href="/css/...">` 和 `<script src="/js/...">` 引用合并为单个 `bundle_*.css` + `bundle_*.js`，使用词法状态机安全剥离注释与多余空行（不误伤字符串/模板字面量/正则）。支持 `index.html`、`propaganda.html`、`404.html` 三个页面。
 3. **拷贝静态资源**：`font/`、`lang/`、`favicon.png`、`_worker.js` 等原样复制（`sitemap.xml` **不拷贝**，由阶段 4 动态生成）
-4. **生成 SEO 落地页**：以打包后的 `dist/index.html` 为模板批量生成中英双语静态页（详见下方"SEO 结构化路由"一节），动态生成含图片节点的 `sitemap.xml`，并向 `dist/_worker.js` 注入单图映射字典。
+4. **生成 SEO 落地页**：以打包后的 `dist/index.html` 为模板批量生成中英双语静态页（详见下方"SEO 结构化路由"一节），生成标准 Sitemap Index（`sitemap.xml` → `sitemap-zh.xml` + `sitemap-en.xml`，含图片节点），并向 `dist/_worker.js` 注入目录表压缩后的单图映射字典（`PIC_DIRS` + `PIC_ID_TO_THUMB`）。
 
 **注意**：bundle 引用**必须带前导 `/`**（`href="/bundle_index.css"`），否则子目录落地页（如 `/c/vertin/index.html`）找不到 CSS 和 JS。`resource/` 不会被拷贝到 `dist/`——它由服务器的 `translate_path` 映射到上级目录。
 
-### `prepare_build_env()` — 生产模拟魔改
+### `DATA_PATHS` 构建配置注入与 `build` 模式本地模拟
 
-build 模式下，打包完成后会修改 `dist/` 中的 bundle JS：
-- `isLocal` → `false`（让 JS 走线上逻辑，直接读取编译后的 Filter.json，不再清洗中文）
-- `R2_DOMAIN` → `""`（空字符串，图片路径从 `https://img.r9wallpaper.org/...` 变为 `/resource/...`，由本地服务器提供）
+`build.py` 会在 `dist/index.html` 中注入 `<script>var DATA_PATHS={..., "isCompiled": true, "r2Domain": "https://img.r9wallpaper.org"}</script>`：
+- `i18n.js` 据 `DATA_PATHS.isCompiled` 自动关闭 `isLocal`（生产产物即使在本地预览也直接读取已编译 ID，不再清洗中文）
+- `getURL.js` 读取 `DATA_PATHS.r2Domain`；`runServer.py` 的 `build` 模式在 `BUILD_IMAGE_SOURCE="local"` 时仅在内存中替换 HTML 里的 `r2Domain` 与图片前缀，不再正则改写任何 bundle JS。
 
 ## 项目部署
 
@@ -121,9 +121,8 @@ JetBrains WebStorm
 
 | 文件 | 职责 |
 |---|---|
-| `loadToMemory.js` | 请求 `Filter.json` 存入全局变量 `FilterData`，构建 `fileMap` 实现 O(1) 文件查找。通过 IIFE 立即启动加载，不等待 DOMContentLoaded |
-| `getURL.js` | 根据已选标签筛选内存数据，返回匹配的 URL 列表。支持精确/模糊筛选（`preciseScreening` 开关），同时支持按 `tone` 字段筛选和背景图像过滤 |
-| `getTag.js` | 提取当前 tagPool 中标签的元数据 |
+| `getURL.js` | 根据已选标签筛选 `runtimeDatabase`，返回匹配的 URL 列表。支持精确/模糊筛选（`preciseScreening` 开关），同时支持按 `tone` 字段筛选和背景图像过滤 |
+| `getTag.js` | 提取当前图片标签元数据（本地 `fastUpdate` 开关开启时支持即时重拉 `Filter.json`） |
 | `Download.js` | 单个图片下载逻辑：等待图片加载完成后通过创建 `<a>` 标签触发浏览器下载 |
 
 ### 展示层（`js/index/Display/`）
@@ -221,14 +220,16 @@ const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' ||
 1. **数据清洗**：`isLocal=true` → `Filter.json` 的 tags 和 tone 从中文转换为 ID；`false` → 直接使用（已由 build.py 预处理）
 2. **图片 URL 前缀**：`isLocal=true` → `/resource/...`（绝对路径，配合 runServer 的根路径映射与落地页 SPA 回退）；`false` → `R2_DOMAIN + "/resource/..."`（`getURL.js`）
 
-### 分享与路由（`js/index/share.js`）
+### 分享与路由（`js/index/share.js` & `js/index/router.js`）
 
-站点的**路径路由控制器**，同时承载分享功能：
-- `getStatePath()`：计算当前状态对应的规范路径（单图 `/i/` → 单标签落地页 → 汇总页 → 根路径）
-- `syncUrlWithState()`：所有交互点调用它同步地址栏；`handleUrlRouting()`：解析路径（含 `/en` 剥离）+ 旧 `?mode=` Base64 参数，popstate 时复用；处理期间用 `suppressUrlSync` 抑制中间状态的 push
-- 多标签/文本分享沿用 Base64 参数（`mode`、`q`、`precise`）；单标签分享由路径承载、仅附 `precise`；单图分享为纯 `/i/` 链接
-- `showButtonFeedback(btn, text, duration)`：全站"点击后显示反馈、定时复原"按钮的**统一入口**（含恢复锁，防连点污染缓存）。新增此类按钮必须走它
-- 大图分享按钮 `#imgShare` 与 toast 气泡（`showToast()`）也在本文件
+- **`js/index/share.js`（分享与反馈）**：
+  - 站内分享按钮、大图分享按钮 `#imgShare` 与轻提示气泡 `showToast()`
+  - `showButtonFeedback(btn, text, duration)`：全站"点击后显示反馈、定时复原"按钮的**统一入口**（基于 `innerHTML` 恢复锁，兼容纯文本与 SVG 图标按钮，防连点污染缓存）
+  - Base64 编解码与高级分享链接生成 `generateShareUrl()`
+- **`js/index/router.js`（路径路由控制器）**：
+  - `getStatePath()`：计算当前状态对应的规范路径（单图 `/i/` → 单标签落地页 → 汇总页 → 根路径）
+  - `syncUrlWithState()` / `updateDocumentTitle()`：同步地址栏与动态页面标题
+  - `handleUrlRouting()` / `hydrateTagPage()` / `hydrateSummaryPage()`：解析路径（含 `/en` 剥离）+ 旧 `?mode=` Base64 参数，处理 `popstate` 与首屏接管；处理期间用 `suppressUrlSync` 抑制中间状态的 push
 
 ### 移动端（`js/index/mobile/`）
 
@@ -296,6 +297,7 @@ const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' ||
 - **`tools/update_tone.py`** — 对 Filter.json 中缺失 `tone` 的条目进行颜色分析并补充色调标签。依赖 `opencv-python`、`numpy`、`scikit-learn`。
 - **`tools/add_slugs.py`** — 为 tagData.json 中缺失 `slug` 的词条批量生成 slug（西里尔转写、重音剥离、分类内去重）。幂等，跳过已有 slug。
 - **`tools/index_new_version.py`** — 交互式脚本，为指定版本目录（如 `3_8`）的新图片自动生成 Filter.json 条目。自动将 `*_*` 格式转换为 `*.*` 版本号。扫描 `story_atcg/` 和 `story_bg/` 下未索引的 PNG，过滤 `_zone` 变体文件。生成条目后追加写入 Filter.json。
+- **`tools/test_site.py`** — 基于 Playwright 的自动化端到端回归测试脚本（`python tools/test_site.py --mode both`），自动在临时端口启动内置服务器并验证首页筛选、`/en/`、单标签页+后退栈、单图 SVG 分享复原、设置页、移动端视口与 Sitemap Index。
 
 ## 页面加载与初始化顺序
 
@@ -305,10 +307,9 @@ const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' ||
 2. 所有 JS 脚本带有 `defer` 属性 → 在 HTML 解析完成后按顺序执行
 3. `mobile-init.js` 最先执行（检测移动端环境）
 4. `i18n.js` 中的 `initData()` 作为顶级语句立即执行 → 加载 `tagData.json` + `Filter.json`，将结果存入 `window._coreReady` Promise，完成后自动点击 `mainLine` 筛选按钮展示默认结果
-5. `loadToMemory.js` 也通过 IIFE 开始加载 `Filter.json`（浏览器会命中缓存，不会重复请求）
-6. `guide.js` 在 DOMContentLoaded 时初始化语言（决定是否显示引导页）
-7. `settingsSystem.js` 在 DOMContentLoaded 时初始化 → 从 localStorage 恢复所有用户偏好，调用 `refreshSet()` 执行所有回调
-8. `share.js` 在 DOMContentLoaded 时等待 `_coreReady` 完成后解析 URL 分享参数
+5. `guide.js` 在 DOMContentLoaded 时初始化语言
+6. `settingsSystem.js` 在 DOMContentLoaded 时初始化 → 从 localStorage 恢复所有用户偏好，调用 `refreshSet()` 执行所有回调
+7. `router.js` 在 DOMContentLoaded 时等待 `_coreReady` 完成后解析 URL 路由与分享参数
 
 ## `SETTINGS_CONFIG` 配置模式
 

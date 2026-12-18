@@ -16,9 +16,19 @@
 
 /*居中内容*/
 #download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     line-height: 50px;
     font-size: 40px;
     text-align: center;
+}
+
+#download svg {
+    width: 26px;
+    height: 26px;
+    display: block;
+    pointer-events: none;
 }
 
 @media (hover: hover) {
@@ -59,9 +69,19 @@
 
 /*居中内容*/
 #imgShare {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     line-height: 50px;
     font-size: 40px;
     text-align: center;
+}
+
+#imgShare svg {
+    width: 26px;
+    height: 26px;
+    display: block;
+    pointer-events: none;
 }
 
 @media (hover: hover) {

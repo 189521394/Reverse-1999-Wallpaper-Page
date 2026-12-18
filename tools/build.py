@@ -6,6 +6,7 @@ import sys
 import html
 import hashlib
 import glob
+from datetime import date
 
 # 项目根目录：脚本位于 tools/ 下，无论从哪个目录运行都以此定位源码
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -108,12 +109,114 @@ def minify_css(css_text):
     css_text = re.sub(r'\s*([\{\}\:\;\,\>])\s*', r'\1', css_text)
     return css_text.strip()
 
+_REGEX_PREFIX_KEYWORDS = {
+    'return', 'typeof', 'case', 'in', 'of', 'else', 'do', 'throw',
+    'delete', 'void', 'new', 'yield', 'await'
+}
+_REGEX_PREFIX_CHARS = set('(,=[!&|?:;{}\n+-%*^~<>')
+
+
 def minify_js(js_text):
-    """安全 JS 压缩：移除注释和多余空行"""
-    js_text = re.sub(r'/\*[\s\S]*?\*/', '', js_text)
-    js_text = re.sub(r'(?<![:])//.*', '', js_text)
-    js_text = re.sub(r'\n\s*\n', '\n', js_text)
-    return js_text.strip()
+    """安全 JS 压缩（纯词法状态机）：准确跳过字符串、模板字面量与正则，仅移除注释与多余空行"""
+    out = []
+    n = len(js_text)
+    i = 0
+    last_sig = ''       # 上一个有意义的字符（用于区分除号与正则字面量）
+    last_ident = ''     # 上一个标识符
+
+    while i < n:
+        ch = js_text[i]
+
+        # 1. 字符串与模板字面量：原样保留，不解析内部 // 或 /*
+        if ch in ("'", '"', '`'):
+            quote = ch
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = js_text[i]
+                out.append(c)
+                if c == '\\' and i + 1 < n:
+                    out.append(js_text[i + 1])
+                    i += 2
+                    continue
+                i += 1
+                if c == quote:
+                    break
+            last_sig = quote
+            last_ident = ''
+            continue
+
+        # 2. 注释与正则字面量判定
+        if ch == '/' and i + 1 < n:
+            nxt = js_text[i + 1]
+            # 单行注释 //
+            if nxt == '/':
+                i += 2
+                while i < n and js_text[i] != '\n':
+                    i += 1
+                continue
+            # 多行注释 /* ... */
+            if nxt == '*':
+                i += 2
+                has_newline = False
+                while i + 1 < n and not (js_text[i] == '*' and js_text[i + 1] == '/'):
+                    if js_text[i] == '\n':
+                        has_newline = True
+                    i += 1
+                i = i + 2 if i + 1 < n else n
+                # 保留换行以防破坏自动分号插入（ASI）
+                out.append('\n' if has_newline else ' ')
+                continue
+            # 正则字面量 /.../（避免误删正则内的 // 或 /*）
+            if last_sig == '' or last_sig in _REGEX_PREFIX_CHARS or last_ident in _REGEX_PREFIX_KEYWORDS:
+                out.append(ch)
+                i += 1
+                in_class = False
+                while i < n:
+                    c = js_text[i]
+                    out.append(c)
+                    if c == '\\' and i + 1 < n:
+                        out.append(js_text[i + 1])
+                        i += 2
+                        continue
+                    if c == '[':
+                        in_class = True
+                    elif c == ']':
+                        in_class = False
+                    elif c == '/' and not in_class:
+                        i += 1
+                        break
+                    elif c == '\n':
+                        i += 1
+                        break
+                    i += 1
+                last_sig = '/'
+                last_ident = ''
+                continue
+
+        # 3. 标识符追踪（用于识别 return /foo/ 等正则前导关键字）
+        if ch.isalpha() or ch in ('_', '$'):
+            start = i
+            while i < n and (js_text[i].isalnum() or js_text[i] in ('_', '$')):
+                i += 1
+            ident = js_text[start:i]
+            out.append(ident)
+            last_sig = ident[-1]
+            last_ident = ident
+            continue
+
+        out.append(ch)
+        if ch not in (' ', '\t', '\r'):
+            last_sig = ch
+            if ch != '\n':
+                last_ident = ''
+        i += 1
+
+    cleaned = ''.join(out)
+    # 去除行尾空白与多余空行
+    cleaned = re.sub(r'[ \t]+\n', '\n', cleaned)
+    cleaned = re.sub(r'\n\s*\n', '\n', cleaned)
+    return cleaned.strip()
 
 def process_html(html_file, dist_dir, data_paths=None):
     if not os.path.exists(html_file):
@@ -291,7 +394,11 @@ def build_project():
     # ========== 阶段 2: 对 JSON 文件做内容哈希重命名 ==========
     print("正在为 JSON 文件生成缓存哈希...")
 
-    data_paths = {'lang': {}}
+    data_paths = {
+        'lang': {},
+        'isCompiled': True,
+        'r2Domain': IMG_DOMAIN
+    }
 
     # 2a. Filter.json → Filter.{hash}.json
     filter_hashed = hash_rename(os.path.join(DIST_DIR, 'Filter.json'))
@@ -690,9 +797,8 @@ def generate_settings_page(dist_dir, zh_template, en_template, page_key, lang_pa
         write_page(dist_dir, ('en/' if lang == 'en' else '') + page_key, html_text)
 
 
-def generate_sitemap(dist_dir, entries, dictionary):
-    """动态生成包含图片节点的 dist/sitemap.xml（不收录 noindex 页面与 /i/ 单图页）"""
-    print("正在生成 sitemap.xml...")
+def _write_urlset_sitemap(filepath, entries, dictionary):
+    """写入单个语言分片的 urlset sitemap（含 hreflang 与 image:image 节点）"""
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
@@ -736,31 +842,71 @@ def generate_sitemap(dist_dir, entries, dictionary):
                 lines.append('        </image:image>')
         lines.append('    </url>')
     lines.append('</urlset>')
-    with open(os.path.join(dist_dir, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+    with open(filepath, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
-    print(f"  已写入 {len(entries)} 个 URL")
+
+
+def generate_sitemap(dist_dir, entries, dictionary):
+    """生成标准 Sitemap Index（dist/sitemap.xml）并按中/英拆分 sitemap-zh.xml 与 sitemap-en.xml"""
+    print("正在生成 Sitemap Index（分语言）...")
+    zh_entries = [e for e in entries if not e['path'].startswith('/en')]
+    en_entries = [e for e in entries if e['path'].startswith('/en')]
+
+    _write_urlset_sitemap(os.path.join(dist_dir, 'sitemap-zh.xml'), zh_entries, dictionary)
+    _write_urlset_sitemap(os.path.join(dist_dir, 'sitemap-en.xml'), en_entries, dictionary)
+
+    today = date.today().isoformat()
+    index_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '    <sitemap>',
+        f'        <loc>{SITE_URL}/sitemap-zh.xml</loc>',
+        f'        <lastmod>{today}</lastmod>',
+        '    </sitemap>',
+        '    <sitemap>',
+        f'        <loc>{SITE_URL}/sitemap-en.xml</loc>',
+        f'        <lastmod>{today}</lastmod>',
+        '    </sitemap>',
+        '</sitemapindex>',
+    ]
+    with open(os.path.join(dist_dir, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(index_lines) + '\n')
+    print(f"  已生成 sitemap.xml 索引 → sitemap-zh.xml ({len(zh_entries)} URL) + sitemap-en.xml ({len(en_entries)} URL)")
 
 
 def inject_worker_pic_map(dist_dir, compiled_data, dictionary):
-    """将全库单图映射字典注入 dist/_worker.js（单图路由 OG 卡片用，零外部 IO）"""
+    """将压缩后的全库单图映射字典注入 dist/_worker.js（目录表 + 索引，消除重复路径前缀）"""
     print("正在注入 Worker 单图映射字典...")
     worker_path = os.path.join(dist_dir, '_worker.js')
     with open(worker_path, 'r', encoding='utf-8') as f:
         content = f.read()
+
+    dir_list = []
+    dir_to_idx = {}
     pic_map = {}
     for item in compiled_data:
         pic_id = get_pic_id(item['file'])
+        tp = thumb_path(item['file'])
+        dir_prefix = tp[:tp.rfind('/') + 1]
+        if dir_prefix not in dir_to_idx:
+            dir_to_idx[dir_prefix] = len(dir_list)
+            dir_list.append(dir_prefix)
         pic_map[pic_id] = [
-            thumb_path(item['file']),
+            dir_to_idx[dir_prefix],
             build_short_title(item, dictionary, 'zh'),
             build_short_title(item, dictionary, 'en')
         ]
+
+    dirs_str = json.dumps(dir_list, ensure_ascii=False, separators=(',', ':'))
     json_str = json.dumps(pic_map, ensure_ascii=False, separators=(',', ':'))
-    inject = ('// 构建时注入：单图 ID → [缩略图路径, 中文短标题, 英文短标题]\n'
-              'const PIC_ID_TO_THUMB = ' + json_str + ';\n\n')
+    inject = (
+        '// 构建时注入：缩略图目录前缀表 + 单图 ID → [目录索引, 中文短标题, 英文短标题]\n'
+        'const PIC_DIRS = ' + dirs_str + ';\n'
+        'const PIC_ID_TO_THUMB = ' + json_str + ';\n\n'
+    )
     with open(worker_path, 'w', encoding='utf-8') as f:
         f.write(inject + content)
-    print(f"  已注入 {len(pic_map)} 条单图映射")
+    print(f"  已注入 {len(pic_map)} 条单图映射（共用 {len(dir_list)} 个目录前缀）")
 
 
 def generate_seo_pages(dist_dir, compiled_data, dictionary):
