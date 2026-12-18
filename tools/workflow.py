@@ -38,7 +38,7 @@ except Exception:
 # 运行模式：
 #   "prepare" -> 阶段一：手机增量拉取/解包(或拉上游) -> 自动扫描索引新版本 -> 按 Filter.json 压缩缩略图 -> 计算色调
 #   "check"   -> 只读体检：检查缺图/缺缩略图/空 tone/未注册标签/缺 slug（不改任何文件）
-#   "publish" -> 阶段二：补 slug -> 同步 schema -> 兜底增量压缩 -> 体检 -> build.py 构建 -> R2 上传 -> 可选预览
+#   "publish" -> 阶段二：补 slug -> 同步 schema -> 兜底增量压缩 -> 体检 -> build.py 构建 -> 自动化测试 -> R2 上传 -> 可选预览
 MODE = "publish"
 
 # 阶段一素材来源：
@@ -51,7 +51,7 @@ SYNC_SOURCE = "unpack"
 #   也可手动填写步骤 ID 直接从该步开跑：
 #     prepare (unpack) 可选: "pull", "unpack", "index", "compress", "tone"
 #     prepare (github) 可选: "sync", "index", "compress", "tone"
-#     publish 可选: "slugs", "schema", "compress", "check", "build", "upload", "preview"
+#     publish 可选: "slugs", "schema", "compress", "check", "build", "test", "upload", "preview"
 START_FROM = None
 
 # 演练模式：True 时只展示将要执行的操作与差异，不修改任何业务文件、不上传 R2
@@ -408,7 +408,10 @@ def build_steps(
         return run_py_script(RESOURCE_DIR / "compress_bg.py", args)
 
     def step_index() -> int:
-        args = ["--new-files", str(NEW_FILES_STATE)]
+        args = []
+        # 仅 unpack 来源会产出 .workflow_new_files.json，避免 github 模式误读上次残留清单
+        if sync_source == "unpack":
+            args.extend(["--new-files", str(NEW_FILES_STATE)])
         if dry_run:
             args.append("--dry-run")
         return run_py_script(SCRIPT_DIR / "index_new_version.py", args)
@@ -436,6 +439,12 @@ def build_steps(
             print("[DRY-RUN] 将调用 tools/build.py 生成生产版 dist/（演练模式跳过构建）。")
             return 0
         return run_py_script(SCRIPT_DIR / "build.py")
+
+    def step_test() -> int:
+        if dry_run:
+            print("[DRY-RUN] 将调用 tools/test_site.py --mode build 执行端到端回归测试（演练模式跳过）。")
+            return 0
+        return run_py_script(SCRIPT_DIR / "test_site.py", ["--mode", "build"])
 
     def step_upload() -> int:
         args = ["--dry-run"] if dry_run else []
@@ -482,6 +491,7 @@ def build_steps(
             ("compress", "按 Filter.json 兜底增量压缩缩略图 (compress_bg.py)", step_compress),
             ("check", "全量只读健康体检（发布前门禁）", step_check),
             ("build", "执行生产构建校验 (build.py)", step_build),
+            ("test", "执行 Playwright 端到端回归测试 (test_site.py --mode build)", step_test),
             ("upload", "按 Filter.json 比对并上传新图到 Cloudflare R2 (upload.py)", step_upload),
             ("preview", "本地 build 模式验收预览 (runServer.py)", step_preview),
         ]

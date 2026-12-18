@@ -8,3 +8,4 @@ __pycache__/
 # 工作流断点与临时传递状态文件
 .workflow_state.json
 .workflow_new_files.json
+debug.log
