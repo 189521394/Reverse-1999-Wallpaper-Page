@@ -221,17 +221,15 @@ def run_suite(mode: str) -> list[tuple[str, bool, str]]:
                 assert page.locator("#download svg").count() == 1, "下载按钮缺少 SVG 图标"
                 assert page.locator("#imgShare svg").count() == 1, "分享按钮缺少 SVG 图标"
 
-                # 点击分享按钮：先显示 ✔ 反馈，3 秒后应还原 SVG 图标
+                # 点击分享按钮：先显示对勾 SVG 反馈，3 秒后应还原原分享 SVG 图标
                 page.bring_to_front()
                 page.locator("#imgShare").click()
                 page.wait_for_function(
-                    "() => ['✔', '?'].includes(document.getElementById('imgShare').textContent.trim())",
+                    "() => !!document.querySelector('#imgShare svg[data-icon=\"check\"]')",
                     timeout=3000,
                 )
-                feedback = page.locator("#imgShare").inner_text().strip()
-                assert feedback == "✔", f"分享按钮反馈异常: {feedback}"
                 page.wait_for_function(
-                    "() => document.querySelectorAll('#imgShare svg').length === 1",
+                    "() => document.querySelectorAll('#imgShare svg').length === 1 && !document.querySelector('#imgShare svg[data-icon=\"check\"]')",
                     timeout=6000,
                 )
                 page.close()

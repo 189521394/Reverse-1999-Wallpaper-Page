@@ -50,17 +50,24 @@ shareBtn.addEventListener('click', async () => {
 // 分享反馈统一时长：按钮复原与 toast 淡出同刻开始（过渡时长均为 250ms），视觉上同步收尾
 const SHARE_FEEDBACK_MS = 3000;
 
+// 大图分享完成后的极简几何对勾 SVG（与下载/分享图标同规格）
+const SHARE_CHECK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true" data-icon="check"><polyline points="4.5 12 9.5 17 19.5 7"/></svg>';
+
 // 按钮反馈展示（含恢复锁）：
 // 反馈展示期间再次触发时，保留最初缓存的原始文本——
 // 否则当前显示的 ✔/? 等反馈字符会被当成"原始文本"写进缓存，复原后按钮永久变形
 // 全站所有"点击后显示反馈、定时恢复"的按钮统一走此函数
-function showButtonFeedback(targetBtn, feedbackText, duration = SHARE_FEEDBACK_MS) {
+function showButtonFeedback(targetBtn, feedbackContent, duration = SHARE_FEEDBACK_MS, isHtml = false) {
     // 恢复锁：仅第一次进入时缓存原始内容（如 SVG 图标 / 分享文字）
     if (!targetBtn.dataset.feedbackActive) {
         targetBtn.dataset.originalHtml = targetBtn.innerHTML;
         targetBtn.dataset.feedbackActive = 'true';
     }
-    targetBtn.textContent = feedbackText;
+    if (isHtml) {
+        targetBtn.innerHTML = feedbackContent;
+    } else {
+        targetBtn.textContent = feedbackContent;
+    }
     targetBtn.style.backgroundColor = '#ffffff';
 
     // 重置该按钮独立的复原计时器（从最后一次触发起算完整展示时长）
@@ -79,9 +86,9 @@ function showButtonFeedback(targetBtn, feedbackText, duration = SHARE_FEEDBACK_M
 }
 
 // 分享成功!
-// targetBtn 为反馈所在按钮，custom 为自定义反馈文本（默认 ✔）
-function shareSuccess(targetBtn, custom) {
-    showButtonFeedback(targetBtn, custom || '✔');
+// targetBtn 为反馈所在按钮，custom 为自定义反馈内容（默认 ✔），isHtml 为 true 时以 HTML/SVG 写入
+function shareSuccess(targetBtn, custom, isHtml = false) {
+    showButtonFeedback(targetBtn, custom || '✔', SHARE_FEEDBACK_MS, isHtml);
 }
 
 // 分享失败...
@@ -107,7 +114,7 @@ async function shareImg() {
                 text: '司辰向您分享了一部分见闻...',
                 url: shareURL
             });
-            shareSuccess(imgShareBtn);
+            shareSuccess(imgShareBtn, SHARE_CHECK_SVG, true);
         } catch (error) {
             // 用户取消系统分享，静默处理
         }
@@ -117,7 +124,7 @@ async function shareImg() {
     // 回退：复制到剪贴板 + toast 提示
     try {
         await copyText(shareURL);
-        shareSuccess(imgShareBtn);
+        shareSuccess(imgShareBtn, SHARE_CHECK_SVG, true);
         showToast(getTranslation("settings.about.share.copiedToast", currentLangPack));
     } catch (err) {
         console.error('复制失败:', err);
