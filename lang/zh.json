@@ -156,7 +156,8 @@
         "title-small": "Additional Info",
         "View1": "在",
         "View2": "查看此项目",
-        "contact": "[联系我] 2221771663@qq.com",
+        "contactLabel": "[联系我]",
+        "contactEmail": "2221771663@qq.com",
         "copy": "复制"
       }
     },

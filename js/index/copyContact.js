@@ -9,7 +9,7 @@ async function copyContact() {
         let mail = match[0];
 
         await copyText(mail);
-        showButtonFeedback(copyButton, "✔");
+        showButtonFeedback(copyButton, SHARE_CHECK_SVG, SHARE_FEEDBACK_MS, true);
     } catch (err) {
         console.log(err);
         showButtonFeedback(copyButton, "✘");

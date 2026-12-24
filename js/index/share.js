@@ -86,9 +86,13 @@ function showButtonFeedback(targetBtn, feedbackContent, duration = SHARE_FEEDBAC
 }
 
 // 分享成功!
-// targetBtn 为反馈所在按钮，custom 为自定义反馈内容（默认 ✔），isHtml 为 true 时以 HTML/SVG 写入
+// targetBtn 为反馈所在按钮，custom 为自定义反馈内容（默认自绘对勾 SVG），isHtml 为 true 时以 HTML/SVG 写入
 function shareSuccess(targetBtn, custom, isHtml = false) {
-    showButtonFeedback(targetBtn, custom || '✔', SHARE_FEEDBACK_MS, isHtml);
+    if (custom !== undefined) {
+        showButtonFeedback(targetBtn, custom, SHARE_FEEDBACK_MS, isHtml);
+    } else {
+        showButtonFeedback(targetBtn, SHARE_CHECK_SVG, SHARE_FEEDBACK_MS, true);
+    }
 }
 
 // 分享失败...
@@ -125,11 +129,15 @@ async function shareImg() {
     try {
         await copyText(shareURL);
         shareSuccess(imgShareBtn, SHARE_CHECK_SVG, true);
-        showToast(getTranslation("settings.about.share.copiedToast", currentLangPack));
+        if (activeImg) {
+            showToast(getTranslation("settings.about.share.copiedToast", currentLangPack));
+        }
     } catch (err) {
         console.error('复制失败:', err);
         shareWhatttttttHappen(imgShareBtn);
-        showToast(getTranslation("settings.about.share.copyFailedToast", currentLangPack));
+        if (activeImg) {
+            showToast(getTranslation("settings.about.share.copyFailedToast", currentLangPack));
+        }
     }
 }
 
@@ -151,6 +159,18 @@ function showToast(text) {
         toast.classList.add('hide');
         toastTimer = null;
     }, SHARE_FEEDBACK_MS);
+}
+
+// 立即隐藏轻提示气泡并清理计时器（如关闭大图预览时与下载/分享按钮同步淡出）
+function hideToast() {
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+    }
+    const toast = document.getElementById('toast');
+    if (toast) {
+        toast.classList.add('hide');
+    }
 }
 
 // 把中文替换为base64编码，方便分享

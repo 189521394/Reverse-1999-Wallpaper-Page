@@ -126,10 +126,22 @@
 
 /*排版*/
 .clickButton {
-    line-height: var(--btn-click-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    overflow: hidden;
     text-align: center;
     font-size: var(--btn-click-font-size);
     z-index: var(--z-buttonBorder);
+}
+
+/*按钮内反馈图标（如自绘对勾 SVG，按按钮高度等比缩小，移动端随按钮 scale(0.8) 自动缩放）*/
+.clickButton svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    pointer-events: none;
 }
 
 /*动画控制*/

@@ -11,8 +11,8 @@
     color: var(--fontColor);
 }
 
-/*联系方式允许复制*/
-#contact {
+/*邮箱地址允许鼠标选中复制（[联系我] 标签保持不可选中）*/
+#email {
     user-select: text;
 }
 

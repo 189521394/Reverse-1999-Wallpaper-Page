@@ -251,6 +251,9 @@ function closeImage() {
     // 隐藏大图分享按钮
     imgShareButton.classList.add("hide");
 
+    // 隐藏复制成功等轻提示气泡，与下载/分享按钮同步淡出
+    hideToast();
+
     // 更新回到顶部按钮状态
     updateToTopBtnVisibility();
 
