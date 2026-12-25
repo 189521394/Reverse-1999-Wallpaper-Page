@@ -3,8 +3,8 @@
     position: fixed;
     width: 50px;
     height: 50px;
-    top: 20px;
-    right: 20px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 12px;
     /*显示高度，图片之上*/
     z-index: var(--z-showTags);
 
@@ -56,8 +56,8 @@
     position: fixed;
     width: 50px;
     height: 50px;
-    top: 20px;
-    right: 80px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 72px;
     /*显示高度，图片之上*/
     z-index: var(--z-showTags);
 
@@ -99,6 +99,59 @@
 
 /*默认隐藏*/
 #imgShare.hide {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms;
+}
+
+/*====================大图全屏按钮（左上角独立按钮，与下载/分享同款）====================*/
+#imgFullscreen {
+    position: fixed;
+    width: 50px;
+    height: 50px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    /*显示高度，图片之上*/
+    z-index: var(--z-showTags);
+
+    background-color: var(--controlButtonBGC);
+    color: var(--fontHoverColor);
+    opacity: 1;
+    transition: background-color 250ms, color 250ms, opacity 250ms;
+}
+
+/*居中内容*/
+#imgFullscreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 50px;
+    font-size: 40px;
+    text-align: center;
+}
+
+#imgFullscreen svg {
+    width: 26px;
+    height: 26px;
+    display: block;
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    #imgFullscreen:hover {
+        background-color: #ffffff;
+        color: var(--fontHoverColor);
+        transition: background-color 250ms, color 250ms;
+    }
+}
+
+#imgFullscreen:active {
+    background-color: #d2d2d2;
+    transition: background-color 250ms, color 250ms;
+}
+
+/*默认隐藏*/
+#imgFullscreen.hide {
     opacity: 0;
     pointer-events: none;
     transition: opacity 250ms;

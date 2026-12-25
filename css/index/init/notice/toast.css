@@ -1,9 +1,9 @@
 /*轻提示气泡：定位在分享按钮(#imgShare)正左边，与其同水平线同高度*/
 #toast {
     position: fixed;
-    /*分享按钮 top:20px right:80px 宽50px，toast 位于其左侧留 10px 间距*/
-    top: 20px;
-    right: 140px;
+    /*分享按钮 top:12px(+safe-area) right:72px 宽50px，toast 位于其左侧留 10px 间距*/
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 132px;
     height: 50px;
 
     /*文字垂直居中，宽度随内容自适应*/

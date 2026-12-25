@@ -65,7 +65,13 @@ html {
 /*锁定模式的代码，临时关闭滚动条*/
 html.lock-screen {
     overflow: hidden !important;
-    height: 100vh; /* 防止某些移动端浏览器穿透 */
+    height: 100vh; /* 旧浏览器回退 */
+    height: 100dvh; /* 跟随移动端动态视口，防止浏览器底栏伸缩时锁死高度 */
+}
+
+/*真全屏锁定态：撤掉右侧预留滚动条槽，使铺满壁纸真正贴死物理屏幕边缘*/
+html.true-fullscreen {
+    scrollbar-gutter: auto;
 }
 
 /*设置页面的滚动条*/

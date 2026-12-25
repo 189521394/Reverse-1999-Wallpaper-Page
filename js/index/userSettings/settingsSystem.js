@@ -77,7 +77,6 @@ function refreshSet() {
     switchTheme();
     copyMode();
     refreshTab();
-    conciseMode();
     switchTexture();
 
     // 自动聚焦搜索框

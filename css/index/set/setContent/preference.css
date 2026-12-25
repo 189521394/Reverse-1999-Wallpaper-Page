@@ -1,0 +1,14 @@
+/* 按设备条件隐藏无关设置项，与 mobile/init-mobile.css 768px 断点保持一致 */
+.mobile-only-section {
+    display: none;
+}
+
+@media screen and (max-width: 768px) {
+    .pc-only {
+        display: none !important;
+    }
+
+    .mobile-only-section {
+        display: block;
+    }
+}

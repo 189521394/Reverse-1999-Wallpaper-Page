@@ -14,7 +14,11 @@
       "提交后需手动切换到浏览页查看。",
       "后续可在设置中修改。"
     ],
-    "returnMenu": "点击橙色标题可重新打开菜单。"
+    "returnMenu": "点击橙色标题可重新打开菜单。",
+    "fullscreen": [
+      "全屏将隐藏全部按钮，按 Esc 或系统返回退出。",
+      "连续点击屏幕 5 次可呼出退出按钮。"
+    ]
   },
   "searchWithInput": {
     "submit": "提交",
@@ -57,7 +61,8 @@
     "submit-short": "提交"
   },
   "settingsMenu": {
-    "preferences": "用户偏好",
+    "preferences": "筛选与交互",
+    "display": "显示与外观",
     "mail": "邮件",
     "about": "关于",
     "devOpt": "开发者选项"
@@ -74,8 +79,8 @@
         "autoFocus": "自动聚焦搜索框"
       },
       "lang": {
-        "title": "语言和文本/",
-        "title-small": "Language & Text",
+        "title": "语言/",
+        "title-small": "Language",
         "switchLang": "切换语言",
         "switch": "切换",
         "selection": "允许选择所有文本"
@@ -86,7 +91,8 @@
         "showBg": "显示背景图像",
         "showTag": "显示图片标签",
         "showTone": "显示色调",
-        "texture": "胶片质感"
+        "texture": "胶片质感",
+        "fullscreen": "强制铺满全屏"
       },
       "mobile": {
         "title": "适用于移动端的选项/",

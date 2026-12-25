@@ -14,7 +14,11 @@
       "After submitting, switch to the Gallery tab to view results.",
       "You can change this in Settings."
     ],
-    "returnMenu": "Tap the orange title to reopen the menu."
+    "returnMenu": "Tap the orange title to reopen the menu.",
+    "fullscreen": [
+      "Buttons are hidden in fullscreen. Press Esc or Back to exit.",
+      "Tap 5 times rapidly to show the exit button."
+    ]
   },
   "searchWithInput": {
     "submit": "Submit",
@@ -57,7 +61,8 @@
     "submit-short": "Submit"
   },
   "settingsMenu": {
-    "preferences": "Preferences",
+    "preferences": "Interaction",
+    "display": "Display",
     "mail": "Mail",
     "about": "About",
     "devOpt": "Dev Options"
@@ -74,8 +79,8 @@
         "autoFocus": "Auto-focus Search Input"
       },
       "lang": {
-        "title": "Language & Text/",
-        "title-small": "语言和文本",
+        "title": "Language/",
+        "title-small": "语言",
         "switchLang": "Switch Language",
         "switch": "Switch",
         "selection": "Enable Text Selection"
@@ -86,7 +91,8 @@
         "showBg": "Show Background Images",
         "showTag": "Show Image Tags",
         "showTone": "Show Tone Tags",
-        "texture": "Film Texture"
+        "texture": "Film Texture",
+        "fullscreen": "Force Fill Screen"
       },
       "mobile": {
         "title": "Mobile Options/",

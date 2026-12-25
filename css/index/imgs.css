@@ -32,11 +32,9 @@
     box-shadow: var(--imgBorderColor) 0 0 0 3px,
                 var(--imgShadowColor) 0 0 10px 3px;
 
-    /*z-index控制图片显示层级，由于普通图片显示层级比active状态低，且比遮罩低，所以设置一个延迟*/
-    /*这个延迟用于退出的时候，防止图片直接闪现到遮罩下面*/
+    /*退场层级由 .closing 类独立维护，不再使用 z-index 延迟过渡，避免快速切图时同层级按 DOM 顺序压住新图*/
     transition: transform 250ms,
                 box-shadow 250ms,
-                z-index 0ms 250ms,
                 background-color 250ms;
 
     /* 移除常驻 will-change 和 translateZ(0)，消灭 48+ 个常驻 GPU 图层 */
@@ -50,6 +48,7 @@
 
 /*仅在需要动画时临时提升合成层*/
 .imgs:hover,
+.imgs.closing,
 .imgs.active {
     will-change: transform;
 }
@@ -57,7 +56,7 @@
 /*图片浮过样式*/
 @media (hover: hover) {
     .imgs:hover {
-        z-index: var(--z-imgAndSet);
+        z-index: var(--z-imgHover);
 
         box-shadow: var(--imgHoverBorderColor) 0 0 0 3px,
                     var(--imgShadowColor) 0 0 17px 7px;
@@ -65,6 +64,11 @@
                     box-shadow 250ms,
                     background-color 250ms;
     }
+}
+
+/*退场动画中的图片样式（写在 :hover 之后，保证鼠标停留时仍高于遮罩，且低于当前激活大图）*/
+.imgs.closing {
+    z-index: var(--z-imgClosing);
 }
 
 /*预览大图样式*/
@@ -82,4 +86,14 @@
     transition: transform 250ms,
                 box-shadow 250ms,
                 background-color 250ms;
+}
+
+/*铺满全屏态去除圆角，避免边缘漏缝*/
+.imgs.active.fill-screen {
+    border-radius: 0;
+}
+
+/*真全屏锁定态：图片自身背景框同步纯黑，避免与遮罩产生双层色差*/
+html.true-fullscreen .imgs.active {
+    background-color: #000000;
 }

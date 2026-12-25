@@ -65,9 +65,10 @@ CATEGORY_ROUTE_PREFIX = {
 # 汇总标签（slug 为空，映射到分类根路径）
 AGGREGATE_TAGS = ('zhu_xian_ju_qing', 'huo_dong_ju_qing', 'yi_shi')
 
-# 设置面板 4 页签路由配置：路径名 → (DOM ID, 内容区 ID, 标题键)
+# 设置面板 5 页签路由配置：路径名 → (DOM ID, 内容区 ID, 标题键)
 SETTING_PAGES = {
     'preference': {'itemId': 'preference', 'listId': 'setList', 'robots': 'noindex, follow'},
+    'display': {'itemId': 'display', 'listId': 'displayList', 'robots': 'noindex, follow'},
     'mail': {'itemId': 'mail', 'listId': 'mailList', 'robots': 'index, follow'},
     'about': {'itemId': 'about', 'listId': 'aboutList', 'robots': 'index, follow'},
     'debug': {'itemId': 'deBug', 'listId': 'debugList', 'robots': 'noindex, follow'}
@@ -437,7 +438,7 @@ def build_project():
 # ==========================================
 
 # 设置面板页签 → 语言包 settingsMenu 键
-MENU_KEYS = {'preference': 'preferences', 'mail': 'mail', 'about': 'about', 'debug': 'devOpt'}
+MENU_KEYS = {'preference': 'preferences', 'display': 'display', 'mail': 'mail', 'about': 'about', 'debug': 'devOpt'}
 
 # head 元信息块（title 到 hreflang x-default）替换正则
 HEAD_SEO_RE = re.compile(r'<title>.*?</title>.*?<link rel="alternate" hreflang="x-default"[^>]*/>', re.S)
@@ -772,8 +773,10 @@ def generate_settings_page(dist_dir, zh_template, en_template, page_key, lang_pa
     en_menu = get_translation('settingsMenu.' + menu_key, lang_packs['en']) or page_key
 
     descriptions = {
-        'preference': ('《重返未来：1999》壁纸站的用户偏好设置页面，可自定义筛选、显示与主题选项。',
-                       'Preferences page of the Reverse: 1999 wallpaper gallery.'),
+        'preference': ('《重返未来：1999》壁纸站的筛选与交互设置页面，可自定义筛选规则与交互习惯。',
+                       'Filtering and interaction settings of the Reverse: 1999 wallpaper gallery.'),
+        'display': ('《重返未来：1999》壁纸站的显示与外观设置页面，可自定义画廊显示、主题与语言。',
+                    'Display and appearance settings of the Reverse: 1999 wallpaper gallery.'),
         'mail': ('《重返未来：1999》壁纸站的内容更新进度，跟随游戏版本同步更新。',
                  'Update progress of the Reverse: 1999 wallpaper gallery.'),
         'about': ('关于《重返未来：1999》壁纸站：时间线说明、社区群组与联系方式。',
@@ -972,7 +975,7 @@ def generate_seo_pages(dist_dir, compiled_data, dictionary):
         if page_key in ('mail', 'about'):
             sitemap_entries.append({'path': f'/{page_key}/', 'kind': 'page'})
             sitemap_entries.append({'path': f'/en/{page_key}/', 'kind': 'page'})
-    print("  设置页：/preference/ /mail/ /about/ /debug/ × 2 语言 = 8 页")
+    print("  设置页：/preference/ /display/ /mail/ /about/ /debug/ × 2 语言 = 10 页")
 
     # sitemap + Worker 注入
     generate_sitemap(dist_dir, sitemap_entries, dictionary)

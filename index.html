@@ -2,8 +2,8 @@
 <html lang="zh" class="custom-scroll">
 <head>
     <meta charset="UTF-8">
-    <!--声明手机ui-->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!--声明手机ui（viewport-fit=cover 允许全屏画面延伸至顶部挖孔/状态栏区域）-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!--=============================================元信息=============================================-->
     <meta name="msvalidate.01" content="31970B79A655AFF542151C6FC910339C" />
     <title>重返未来：1999 壁纸资源站 | 官方高清 CG 与壁纸收藏 (Reverse: 1999)</title>
@@ -57,6 +57,11 @@
                     } else {
                         document.documentElement.setAttribute('data-theme', 'dark');
                     }
+                }
+
+                // 同步胶片质感关闭状态，防止首屏闪出颗粒后再隐藏
+                if (localStorage.getItem('useTexture') === 'false') {
+                    document.documentElement.setAttribute('data-texture', 'off');
                 }
             } catch (e) {}
         })();
@@ -210,8 +215,6 @@
     <script src="/js/index/copyContact.js" defer></script>
     <!--加入群组-->
     <script src="/js/index/discussion.js" defer></script>
-    <!--简洁模式-->
-    <script src="/js/index/conciseMode.js" defer></script>
     <!--网页的一部分英文文本-->
     <link rel="stylesheet" href="/css/index/engContent.css">
 
@@ -330,7 +333,11 @@
             <div id="setItem">
                 <div id="preference" class="setItem" data-Content="setList">
                     <div class="setItem-bg"></div>
-                    <div class="setItem-text" data-i18n="settingsMenu.preferences">用户偏好</div>
+                    <div class="setItem-text" data-i18n="settingsMenu.preferences">筛选与交互</div>
+                </div>
+                <div id="display" class="setItem" data-Content="displayList">
+                    <div class="setItem-bg"></div>
+                    <div class="setItem-text" data-i18n="settingsMenu.display">显示与外观</div>
                 </div>
                 <div id="mail" class="setItem" data-Content="mailList">
                     <div class="setItem-bg"></div>
@@ -349,7 +356,7 @@
             <div id="setPadding">
                 <!--所有设置内容，都在box内-->
                 <div id="setBox" class="custom-scroll">
-                    <!--主设置内容在此-->
+                    <!--筛选与交互设置页-->
                     <div id="setList" class="setContent">
                         <div id="generalFrame" class="titleFrame">
                             <span id="generalTitle" class="title topTitle" data-i18n="settings.preferences.general.title">通用/</span>
@@ -384,7 +391,7 @@
                                 <span id="ASSlider" class="buttonSlider"></span>
                             </span>
                         </label>
-                        <label class="tips">
+                        <label class="tips pc-only">
                             <span data-i18n="settings.preferences.general.autoFocus">自动聚焦搜索框</span>
                             <input type="checkbox" id="autoFocus" class="switch">
                             <span class="buttonBorder">
@@ -393,26 +400,45 @@
                                 <span id="AFSlider" class="buttonSlider"></span>
                             </span>
                         </label>
-                        <div id="langFrame" class="titleFrame">
-                            <span id="langTitle" class="title" data-i18n="settings.preferences.lang.title">语言和文本/</span>
-                            <span class="engContent" data-i18n="settings.preferences.lang.title-small">Language & Text</span>
+                        <div class="mobile-only-section">
+                            <div id="mobileFrame" class="titleFrame">
+                                <span id="mobileTitle" class="title" data-i18n="settings.preferences.mobile.title">适用于移动端的选项/</span>
+                                <span class="engContent" data-i18n="settings.preferences.mobile.title-small">Mobile Options</span>
+                            </div>
+                            <div class="line"></div>
+                            <label class="tips">
+                                <span data-i18n="settings.preferences.mobile.tabShow">自动隐藏Tab栏</span>
+                                <input type="checkbox" id="onlyTopShowTab" class="switch" checked>
+                                <span class="buttonBorder">
+                                    <span class="OFF buttonText">OFF</span>
+                                    <span class="ON buttonText">ON</span>
+                                    <span id="OTSTSlider" class="buttonSlider"></span>
+                                </span>
+                            </label>
+                            <label class="tips">
+                                <span data-i18n="settings.preferences.mobile.autoSwitch">提交后自动跳转</span>
+                                <input type="checkbox" id="clickToWallpaper" class="switch" checked>
+                                <span class="buttonBorder">
+                                    <span class="OFF buttonText">OFF</span>
+                                    <span class="ON buttonText">ON</span>
+                                    <span id="CTWSlider" class="buttonSlider"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div id="resetFrame" class="titleFrame">
+                            <span id="resetTitle" class="title" data-i18n="settings.preferences.reset.title">重置/</span>
+                            <span class="engContent" data-i18n="settings.preferences.reset.title-small">Reset</span>
                         </div>
                         <div class="line"></div>
                         <div class="tips">
-                            <span data-i18n="settings.preferences.lang.switchLang">切换语言(Beta)</span>
-                            <span class="clickButton" onclick="openGuide()" data-i18n="settings.preferences.lang.switch">切换</span>
+                            <span data-i18n="settings.preferences.reset.text">重置所有设置</span>
+                            <span class="clickButton" data-i18n="settings.preferences.reset.btn" onclick="reset()">重置</span>
                         </div>
-                        <label class="tips">
-                            <span data-i18n="settings.preferences.lang.selection">允许选择所有文本</span>
-                            <input type="checkbox" id="allowCopy" class="switch">
-                            <span class="buttonBorder">
-                                <span class="OFF buttonText">OFF</span>
-                                <span class="ON buttonText">ON</span>
-                                <span id="COPYSlider" class="buttonSlider"></span>
-                            </span>
-                        </label>
+                    </div>
+                    <!--显示与外观设置页-->
+                    <div id="displayList" class="setContent">
                         <div id="displayFrame" class="titleFrame">
-                            <span id="displayTitle" class="title" data-i18n="settings.preferences.display.title">显示/</span>
+                            <span id="displayTitle" class="title topTitle" data-i18n="settings.preferences.display.title">显示/</span>
                             <span class="engContent" data-i18n="settings.preferences.display.title-small">Display</span>
                         </div>
                         <div class="line"></div>
@@ -453,12 +479,12 @@
                             </span>
                         </label>
                         <label class="tips">
-                            <span data-i18n="settings.preferences.general.hideTips">隐藏提示文本</span>
-                            <input type="checkbox" id="hideTips" class="switch">
+                            <span data-i18n="settings.preferences.display.fullscreen">强制铺满全屏</span>
+                            <input type="checkbox" id="forceFillScreen" class="switch">
                             <span class="buttonBorder">
                                 <span class="OFF buttonText">OFF</span>
                                 <span class="ON buttonText">ON</span>
-                                <span id="HTSlider" class="buttonSlider"></span>
+                                <span id="FFSSlider" class="buttonSlider"></span>
                             </span>
                         </label>
                         <div id="themeFrame" class="titleFrame">
@@ -484,37 +510,14 @@
                                 <span id="MSTSlider" class="buttonSlider"></span>
                             </span>
                         </label>
-                        <div id="mobileFrame" class="titleFrame">
-                            <span id="mobileTitle" class="title" data-i18n="settings.preferences.mobile.title">适用于移动端的选项/</span>
-                            <span class="engContent" data-i18n="settings.preferences.mobile.title-small">Mobile Options</span>
-                        </div>
-                        <div class="line"></div>
-                        <label class="tips">
-                            <span data-i18n="settings.preferences.mobile.tabShow">自动隐藏Tab栏</span>
-                            <input type="checkbox" id="onlyTopShowTab" class="switch" checked>
-                            <span class="buttonBorder">
-                                <span class="OFF buttonText">OFF</span>
-                                <span class="ON buttonText">ON</span>
-                                <span id="OTSTSlider" class="buttonSlider"></span>
-                            </span>
-                        </label>
-                        <label class="tips">
-                            <span data-i18n="settings.preferences.mobile.autoSwitch">提交后自动跳转</span>
-                            <input type="checkbox" id="clickToWallpaper" class="switch" checked>
-                            <span class="buttonBorder">
-                                <span class="OFF buttonText">OFF</span>
-                                <span class="ON buttonText">ON</span>
-                                <span id="CTWSlider" class="buttonSlider"></span>
-                            </span>
-                        </label>
-                        <div id="resetFrame" class="titleFrame">
-                            <span id="resetTitle" class="title" data-i18n="settings.preferences.reset.title">重置/</span>
-                            <span class="engContent" data-i18n="settings.preferences.reset.title-small">Reset</span>
+                        <div id="langFrame" class="titleFrame">
+                            <span id="langTitle" class="title" data-i18n="settings.preferences.lang.title">语言/</span>
+                            <span class="engContent" data-i18n="settings.preferences.lang.title-small">Language</span>
                         </div>
                         <div class="line"></div>
                         <div class="tips">
-                            <span data-i18n="settings.preferences.reset.text">重置所有设置</span>
-                            <span class="clickButton" data-i18n="settings.preferences.reset.btn" onclick="reset()">重置</span>
+                            <span data-i18n="settings.preferences.lang.switchLang">切换语言</span>
+                            <span class="clickButton" onclick="openGuide()" data-i18n="settings.preferences.lang.switch">切换</span>
                         </div>
                     </div>
                     <div id="mailList" class="setContent">
@@ -657,6 +660,15 @@
                                 <span id="FUSlider" class="buttonSlider"></span>
                             </span>
                         </label>
+                        <label class="tips">
+                            <span data-i18n="settings.preferences.lang.selection">允许选择所有文本</span>
+                            <input type="checkbox" id="allowCopy" class="switch">
+                            <span class="buttonBorder">
+                                <span class="OFF buttonText">OFF</span>
+                                <span class="ON buttonText">ON</span>
+                                <span id="COPYSlider" class="buttonSlider"></span>
+                            </span>
+                        </label>
                         <div class="tips">
                             <span data-i18n="settings.dev.resetText">清空LocalStorage</span>
                             <span class="clickButton" data-i18n="settings.dev.resetBtn" onclick="reset()">清空</span>
@@ -670,6 +682,12 @@
     <div id="select" data-i18n-before="gallery.tips"></div>
     <div id="toTop" class="hide" onclick="toTop('location0')">
         ↑<!--回到顶部-->
+    </div>
+    <!--大图全屏（左上角独立按钮，与右上角分享/下载分开）-->
+    <div id="imgFullscreen" class="hide" onclick="toggleImgFullscreen()" aria-label="全屏">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true" data-icon="enter">
+            <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+        </svg>
     </div>
     <div id="download" class="hide" onclick="download()" aria-label="下载">
         <!--下载文件-->
@@ -771,8 +789,9 @@
                            result="grain" />
         </filter>
     </svg>
-    <!--纹理叠加-->
-    <div id="texture"></div>
+    <!--纹理叠加（亮暗双层独立，纯 CSS 交叉淡入淡出，避免切换滤镜/混合模式时闪烁）-->
+    <div id="texture-dark" class="texture-layer" aria-hidden="true"></div>
+    <div id="texture-light" class="texture-layer" aria-hidden="true"></div>
     <!--自定义鼠标/点击样式-->
     <div id="custom-cursor"></div>
     <!--移动端tab-->

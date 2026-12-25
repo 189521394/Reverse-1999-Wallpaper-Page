@@ -238,6 +238,171 @@ def run_suite(mode: str) -> list[tuple[str, bool, str]]:
 
             record("4. 单图路由 + SVG 图标与分享复原", test_single_pic_and_share_svg)
 
+            # 用例 4b：全屏按钮 + 首次确认框 + 锁定防误触 + 急戳保险 + 系统返回退出 + 默认铺满设置
+            def test_fullscreen_flow():
+                page, errors = new_tracked_page()
+                page.goto(f"{base_url}/i/ATCG_4_2_at_10/", wait_until="domcontentloaded")
+                page.wait_for_selector("#imgFullscreen:not(.hide)", timeout=10000)
+                assert page.locator('#imgFullscreen svg[data-icon="enter"]').count() == 1, "左上角全屏按钮缺少进入 SVG"
+
+                # 首次点击全屏：弹出确认对话框
+                page.locator("#imgFullscreen").click()
+                page.wait_for_selector("#noticeBox.show", timeout=3000)
+                page.locator("#CONFIRM").click()
+                page.wait_for_selector("#imgFullscreen.hide", timeout=3000)
+
+                # 真全屏态：三枚按钮全部隐藏，点击图片不会退出
+                assert page.locator("#download.hide").count() == 1, "真全屏未隐藏下载按钮"
+                assert page.locator("#imgShare.hide").count() == 1, "真全屏未隐藏分享按钮"
+                page.locator(".imgs.active").click(force=True)
+                assert page.locator(".imgs.active").count() == 1, "真全屏下点击图片不应关闭大图"
+                assert page.locator("#imgFullscreen.hide").count() == 1, "单次点击不应唤出退出按钮"
+
+                # 急戳保险：2.5 秒内不同位置连续 5 次 pointerdown，左上角临时浮现退出按钮
+                page.evaluate(
+                    """() => {
+                        const target = document.querySelector('.imgs.active') || document.body;
+                        const pts = [[120, 120], [320, 260], [500, 180], [200, 420], [450, 350]];
+                        for (const [x, y] of pts) {
+                            target.dispatchEvent(new PointerEvent('pointerdown', {
+                                bubbles: true, clientX: x, clientY: y
+                            }));
+                        }
+                    }"""
+                )
+                page.wait_for_selector("#imgFullscreen:not(.hide)", timeout=3000)
+                assert page.locator('#imgFullscreen svg[data-icon="exit"]').count() == 1, "急戳后未显示退出全屏 SVG"
+
+                # 点击临时退出按钮：退回常规预览态（三按钮恢复，大图仍打开）
+                page.locator("#imgFullscreen").click()
+                page.wait_for_selector("#download:not(.hide)", timeout=3000)
+                assert page.locator("#imgShare:not(.hide)").count() == 1, "退出真全屏后分享按钮未恢复"
+                assert page.locator('#imgFullscreen svg[data-icon="enter"]').count() == 1, "退出真全屏后全屏图标未复原"
+                assert page.locator(".imgs.active").count() == 1, "退出真全屏应停留在常规预览态"
+
+                # 第二次进入全屏：不再弹确认框，并通过后退（系统返回）退回常规预览
+                page.locator("#imgFullscreen").click()
+                page.wait_for_selector("#imgFullscreen.hide", timeout=3000)
+                assert page.locator("#noticeBox.show").count() == 0, "第二次进入全屏不应再弹确认框"
+                page.go_back()
+                page.wait_for_selector("#download:not(.hide)", timeout=3000)
+                assert page.locator(".imgs.active").count() == 1, "系统返回退出真全屏后应停留在常规预览态"
+
+                # 验证「强制铺满全屏」设置项：默认 contain 与开启 cover 缩放均正常且保留三枚按钮
+                contain_scale = page.evaluate(
+                    "() => parseFloat(document.querySelector('.imgs.active').style.getPropertyValue('--scale'))"
+                )
+                page.evaluate(
+                    """() => {
+                        const sw = document.getElementById('forceFillScreen');
+                        sw.checked = true;
+                        sw.dispatchEvent(new Event('change'));
+                        closeImage();
+                    }"""
+                )
+                page.wait_for_function("() => !document.querySelector('.imgs.active')", timeout=3000)
+                page.locator("#select img.imgs").first.click()
+                page.wait_for_selector(".imgs.active.fill-screen", timeout=5000)
+                cover_scale = page.evaluate(
+                    "() => parseFloat(document.querySelector('.imgs.active').style.getPropertyValue('--scale'))"
+                )
+                assert cover_scale >= contain_scale, f"强制铺满缩放应不小于完整显示: {cover_scale} < {contain_scale}"
+                assert page.locator("#imgFullscreen:not(.hide)").count() == 1, "强制铺满预览应保留全屏按钮"
+                assert page.locator("#download:not(.hide)").count() == 1, "强制铺满预览应保留下载按钮"
+                assert page.locator("#imgShare:not(.hide)").count() == 1, "强制铺满预览应保留分享按钮"
+
+                page.close()
+                assert not errors, f"存在控制台报错: {errors}"
+                return "首次确认、防误触、急戳5次保险、系统返回与强制铺满设置均正常"
+
+            record("4b. 全屏交互与强制铺满设置", test_fullscreen_flow)
+
+            # 用例 4c：快速从右往左切换图片时层级严格单调（active > closing > overlay > hover > base）
+            def test_rapid_right_to_left_zindex():
+                page, errors = new_tracked_page()
+                page.goto(f"{base_url}/c/vertin/", wait_until="domcontentloaded")
+                page.evaluate("async () => { if (window._coreReady) await window._coreReady; }")
+                page.wait_for_function(
+                    "() => { const imgs = document.querySelectorAll('#select img.imgs'); return imgs.length >= 3 && imgs[0].naturalWidth > 0 && imgs[1].naturalWidth > 0; }",
+                    timeout=10000,
+                )
+
+                # 验证鼠标 hover 缩略图时的层级（应高于 base=20，低于 overlay=50）
+                page.locator("#select img.imgs").nth(2).hover()
+                hover_z = page.evaluate(
+                    "() => parseInt(getComputedStyle(document.querySelectorAll('#select img.imgs')[2]).zIndex, 10)"
+                )
+
+                # 先打开右边图片（imgs[1]），关闭后立刻在退场动画期内打开左边图片（imgs[0]）
+                state = page.evaluate(
+                    """() => {
+                        const imgs = document.querySelectorAll('#select img.imgs');
+                        const leftImg = imgs[0];
+                        const rightImg = imgs[1];
+                        const overlay = document.getElementById('imgOverlay');
+
+                        // 1. 打开右图
+                        rightImg.click();
+                        const rightActiveZ = parseInt(getComputedStyle(rightImg).zIndex, 10);
+
+                        // 2. 立刻关闭右图并马上打开左图（模拟 250ms 内从右往左快速切换）
+                        closeImage();
+                        leftImg.click();
+
+                        return {
+                            rightActiveZ,
+                            rightHasClosing: rightImg.classList.contains('closing'),
+                            rightClosingZ: parseInt(getComputedStyle(rightImg).zIndex, 10),
+                            leftHasActive: leftImg.classList.contains('active'),
+                            leftActiveZ: parseInt(getComputedStyle(leftImg).zIndex, 10),
+                            overlayZ: parseInt(getComputedStyle(overlay).zIndex, 10),
+                        };
+                    }"""
+                )
+                assert state["rightActiveZ"] == 100, f"右图打开时 z-index 异常: {state}"
+                assert state["rightHasClosing"], f"右图退场时缺少 closing 类: {state}"
+                assert state["leftHasActive"], f"左图未成功打开: {state}"
+                assert state["leftActiveZ"] > state["rightClosingZ"] > state["overlayZ"] > hover_z, (
+                    f"层级顺序异常，应满足 active > closing > overlay > hover: {state}, hover_z={hover_z}"
+                )
+
+                # 等待 320ms 退场动画结束，右图应清除 closing 并回落至 base 层级（20）
+                page.wait_for_timeout(320)
+                after_close = page.evaluate(
+                    """() => {
+                        const rightImg = document.querySelectorAll('#select img.imgs')[1];
+                        return {
+                            hasClosing: rightImg.classList.contains('closing'),
+                            z: parseInt(getComputedStyle(rightImg).zIndex, 10),
+                        };
+                    }"""
+                )
+                assert not after_close["hasClosing"], f"退场结束后未清理 closing 类: {after_close}"
+                assert after_close["z"] == 20, f"退场结束后 z-index 应回到 20: {after_close}"
+
+                # 快速关闭并立刻重新打开同一张图，确保旧定时器已取消且 closing 已清除
+                reopen = page.evaluate(
+                    """() => {
+                        const leftImg = document.querySelectorAll('#select img.imgs')[0];
+                        closeImage();
+                        leftImg.click();
+                        return {
+                            hasActive: leftImg.classList.contains('active'),
+                            hasClosing: leftImg.classList.contains('closing'),
+                            z: parseInt(getComputedStyle(leftImg).zIndex, 10),
+                        };
+                    }"""
+                )
+                assert reopen["hasActive"] and not reopen["hasClosing"] and reopen["z"] == 100, (
+                    f"快速重开同一张图状态异常: {reopen}"
+                )
+
+                page.close()
+                assert not errors, f"存在控制台报错: {errors}"
+                return f"active({state['leftActiveZ']}) > closing({state['rightClosingZ']}) > overlay({state['overlayZ']}) > hover({hover_z}) > base({after_close['z']})"
+
+            record("4c. 快速从右往左切换图片层级校验", test_rapid_right_to_left_zindex)
+
             # 用例 5：设置页 /about/ 路由 + 群组链接不可选中 / 文本可选中
             def test_about_and_selectability():
                 page, errors = new_tracked_page()
@@ -256,8 +421,18 @@ def run_suite(mode: str) -> list[tuple[str, bool, str]]:
                 assert styles["tgLink"] == "none", f"tgLink 应不可选中，实际 {styles['tgLink']}"
                 assert styles["qqText"] == "text", f"qqText 应可选中，实际 {styles['qqText']}"
                 assert styles["tgText"] == "text", f"tgText 应可选中，实际 {styles['tgText']}"
+
+                # 验证新增的 /display/ 设置页路由与桌面端设备条件隐藏
+                page2, errors2 = new_tracked_page()
+                page2.goto(f"{base_url}/display/", wait_until="domcontentloaded")
+                page2.wait_for_selector("#displayList.show", timeout=10000)
+                assert page2.locator("#display.active").count() == 1, "/display/ 未激活显示与外观页签"
+                assert page2.locator("#forceFillScreen").count() == 1, "/display/ 缺少强制铺满全屏开关"
+                page2.close()
+                errors.extend(errors2)
+
                 assert not errors, f"存在控制台报错: {errors}"
-                return "链接 user-select:none，号码/网址 user-select:text"
+                return "链接/文本可选性与 /display/ 设置页路由正常"
 
             record("5. 设置页路由与群组文本可选性", test_about_and_selectability)
 

@@ -19,20 +19,20 @@
  *      说明：控制颗粒整体的浓淡，alpha 通道系数。仅亮色主题（黑颗粒）使用
  *
  *  [4] opacity  — 整体强度
- *      文件：本文件 > #texture
+ *      文件：本文件 > 激活态规则（#texture-dark / #texture-light）
  *      范围：0.3（隐约） ~ 0.8（强烈）
  *      说明：配合 grainAlpha 一起调节最终可见度
  *
- *  [5] mix-blend-mode  — 混合模式（按主题区分）
- *      亮色主题：#film-grain（黑颗粒）+ multiply（正片叠底）
- *      暗色主题：#film-grain-gray（灰阶颗粒）+ soft-light（柔光）
+ *  [5] mix-blend-mode  — 混合模式（按主题分独立图层，永不运行时突变）
+ *      亮色主题：#texture-light → #film-grain（黑颗粒）+ multiply（正片叠底）
+ *      暗色主题：#texture-dark  → #film-grain-gray（灰阶颗粒）+ soft-light（柔光）
  *                可选 overlay（对比更强）替代 soft-light
  *
  * ============================================================================
  */
 
-/* 胶片颗粒全局遮罩 */
-#texture {
+/* 胶片颗粒全局遮罩（亮暗双层平级，避免父容器 opacity 破坏 mix-blend-mode） */
+.texture-layer {
 	position: fixed;
 	z-index: var(--z-texture);
 	top: 0;
@@ -41,31 +41,62 @@
 	height: 100vh;
 	pointer-events: none;
 
-	/* 默认（暗色主题）：灰阶颗粒 + 柔光。
-	 * soft-light 以 50% 灰为界，亮侧提亮、暗侧压暗，
-	 * 颗粒明暗双向波动，无纯白亮点，避免雪花感。
-	 * 若颗粒不够明显可换成 overlay，或调大 SVG 灰度幅度。 */
+	/* 默认隐藏；淡出时 opacity 先用 250ms 归零，结束后再置 visibility: hidden 避免闲置层参与绘制 */
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 250ms ease, visibility 0s linear 250ms;
+}
+
+/* 暗色主题：灰阶颗粒 + 柔光。
+ * soft-light 以 50% 灰为界，亮侧提亮、暗侧压暗，
+ * 颗粒明暗双向波动，无纯白亮点，避免雪花感。
+ * 若颗粒不够明显可换成 overlay，或调大 SVG 灰度幅度。 */
+#texture-dark {
 	filter: url(#film-grain-gray);
 	mix-blend-mode: soft-light;
-
-	/* 颗粒透明度（配合 SVG 灰度幅度一起调节，动画由 texture.js 的 WAAPI 控制） */
-	opacity: 0.35;
 }
 
 /* 亮色主题：黑颗粒 + 正片叠底（效果已定稿） */
-:root[data-theme='light'] #texture {
+#texture-light {
 	filter: url(#film-grain);
 	mix-blend-mode: multiply;
 }
 
-/* 跟随系统的自动亮色 */
-@media (prefers-color-scheme: light) {
-	:root:not([data-theme="dark"]) #texture {
-		filter: url(#film-grain);
-		mix-blend-mode: multiply;
-	}
+/* ==================== 主题显隐与交叉淡入淡出 ==================== */
+/* 与 theme.css 的三段主题规则及 250ms 过渡严格对齐：
+ * 淡入时 visibility 立即切为 visible，opacity 同步 250ms 淡入；
+ * 淡出时 opacity 先 250ms 归零，结束后 visibility 切为 hidden。
+ * 只要实际明暗未变（如切换“跟随系统”），两层计算样式不变，零闪烁。 */
+
+/* 默认（暗色主题）：显示暗层 */
+:root:not([data-texture='off']) #texture-dark {
+	opacity: 0.35;
+	visibility: visible;
+	transition: opacity 250ms ease, visibility 0s linear 0s;
 }
 
-#texture.hide {
-    display: none;
+/* 手动亮色：隐藏暗层，显示亮层 */
+:root:not([data-texture='off'])[data-theme='light'] #texture-dark {
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 250ms ease, visibility 0s linear 250ms;
+}
+:root:not([data-texture='off'])[data-theme='light'] #texture-light {
+	opacity: 0.35;
+	visibility: visible;
+	transition: opacity 250ms ease, visibility 0s linear 0s;
+}
+
+/* 跟随系统的自动亮色：隐藏暗层，显示亮层 */
+@media (prefers-color-scheme: light) {
+	:root:not([data-texture='off']):not([data-theme='dark']) #texture-dark {
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 250ms ease, visibility 0s linear 250ms;
+	}
+	:root:not([data-texture='off']):not([data-theme='dark']) #texture-light {
+		opacity: 0.35;
+		visibility: visible;
+		transition: opacity 250ms ease, visibility 0s linear 0s;
+	}
 }

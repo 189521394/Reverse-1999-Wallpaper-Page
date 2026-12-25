@@ -684,7 +684,10 @@
     }
     /*========================================提示框========================================*/
     #noticeBox {
-        height: calc(100dvh - 70px);
+        /* 满屏遮罩防止无 tab 时露底；有 tab 时由 --bottom-for-tab 自动底部留白居中（tab 层级 300 高于提示框 200） */
+        height: 100dvh;
+        padding-bottom: var(--bottom-for-tab);
+        box-sizing: border-box;
     }
     #noticeTitle {
         font-size: 30px;

@@ -1,11 +1,11 @@
 #imgOverlay {
-    /*定义初始样式，铺满全屏*/
+    /*定义初始样式，铺满全屏（含 viewport-fit=cover 延伸区域）*/
     position: fixed;
     top: 0;
     left: 0;
     /*使用百分比是为了防止盖住滚动条*/
     width: 100%;
-    height: 100vh;
+    height: 100%;
 }
 
 #imgOverlay {
@@ -25,4 +25,9 @@
 
     background-color: var(--imgLiningColor);
     transition: background-color 250ms ease;
+}
+
+/*真全屏锁定态：纯黑影院背景，与显示器黑边框融为一体（普通预览保持跟随主题）*/
+html.true-fullscreen #imgOverlay.show {
+    background-color: #000000;
 }

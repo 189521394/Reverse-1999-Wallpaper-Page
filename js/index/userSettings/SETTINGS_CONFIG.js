@@ -32,12 +32,6 @@ const SETTINGS_CONFIG = [
         animation: "AFSlider",
         callback: null
     },
-    // ================================语言和文本================================
-    {
-        logic: "allowCopy",
-        animation: "COPYSlider",
-        callback: copyMode
-    },
     // ================================显示================================
     {
         logic: "showBackgrounds",
@@ -60,9 +54,9 @@ const SETTINGS_CONFIG = [
         callback: switchTexture
     },
     {
-        logic: "hideTips",
-        animation: "HTSlider",
-        callback: conciseMode
+        logic: "forceFillScreen",
+        animation: "FFSSlider",
+        callback: null
     },
     // ================================主题控制================================
     {
@@ -108,5 +102,10 @@ const SETTINGS_CONFIG = [
         logic: "fastUpdate",
         animation: "FUSlider",
         callback: null
+    },
+    {
+        logic: "allowCopy",
+        animation: "COPYSlider",
+        callback: copyMode
     }
 ]

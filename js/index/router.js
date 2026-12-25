@@ -2,6 +2,7 @@
 // 根据当前语言与路由/状态计算浏览器标签页标题，规则与 tools/build.py 的标题模板保持一致
 const ROUTE_TO_MENU_KEY = {
     preference: 'preferences',
+    display: 'display',
     mail: 'mail',
     about: 'about',
     debug: 'devOpt'
@@ -89,6 +90,7 @@ function updateDocumentTitle() {
 // 设置面板路由 → DOM ID 反查表
 const SETTING_ROUTE_TO_ITEM = {
     '/preference/': 'preference',
+    '/display/': 'display',
     '/mail/': 'mail',
     '/about/': 'about',
     '/debug/': 'deBug'
@@ -97,6 +99,7 @@ const SETTING_ROUTE_TO_ITEM = {
 // 设置内容区 ID → 路由名（syncUrlWithState 反查用）
 const SETTING_CONTENT_TO_ROUTE = {
     setList: 'preference',
+    displayList: 'display',
     mailList: 'mail',
     aboutList: 'about',
     debugList: 'debug'
@@ -580,6 +583,16 @@ function routeByPathAndQuery() {
 
 // 浏览器前进/后退：复用同一套路径解析逻辑
 window.addEventListener('popstate', () => {
+    // 退出真全屏时由代码主动调用 history.back() 清理虚拟历史记录，忽略本次 popstate
+    if (typeof ignoreNextFsPopstate !== 'undefined' && ignoreNextFsPopstate) {
+        ignoreNextFsPopstate = false;
+        return;
+    }
+    // 真全屏下按系统返回键 / 侧滑返回：仅退出真全屏回到常规预览，不关闭大图
+    if (typeof isTrueFullscreen !== 'undefined' && isTrueFullscreen) {
+        exitTrueFullscreen({ fromPopstate: true });
+        return;
+    }
     handleUrlRouting();
 });
 
