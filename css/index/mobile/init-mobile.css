@@ -298,6 +298,16 @@
             box-sizing: border-box;
             /* 去掉紧贴屏幕左侧的边框，仅保留上/右/下内部分割线 */
             border-width: 1px 1px 1px 0;
+            /* 垂直居中分类列表，改善单手可达性 */
+            display: flex;
+            flex-direction: column;
+        }
+        /* 使用首尾 auto 外边距实现安全居中：超小屏溢出时仍可正常向上滚回第一项 */
+        #tagList > .item:first-child {
+            margin-top: auto;
+        }
+        #tagList > .item:nth-last-child(2) {
+            margin-bottom: auto;
         }
         /*调整滑块新位置*/
         #activeSlider {
@@ -317,6 +327,54 @@
             grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
             gap: 5px;
             padding: 5px;
+        }
+        /*移动端待选标签池顶部可滚走的复古分类头（类 One UI，将首行标签下推至单手舒适区）*/
+        .tag-pool-header {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            grid-column: 1 / -1;
+            order: -1;
+            min-height: clamp(82px, 13dvh, 118px);
+            padding: 0 6px 10px 6px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid var(--goldLine);
+            box-sizing: border-box;
+        }
+        .tag-pool-header-sub {
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--tagBGC);
+            opacity: 0.9;
+            line-height: 1.3;
+        }
+        /* 亮色模式下深复古金副标题，保证在浅底上的可读性 */
+        :root[data-theme='light'] & .tag-pool-header-sub {
+            color: #7d6741;
+        }
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme='dark']) & .tag-pool-header-sub {
+                color: #7d6741;
+            }
+        }
+        .tag-pool-header-main {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        .tag-pool-header-title {
+            font-size: 24px;
+            color: var(--fontColor);
+            line-height: 1.25;
+        }
+        .tag-pool-header-count {
+            font-size: 13px;
+            color: var(--fontColor);
+            opacity: 0.65;
+            white-space: nowrap;
         }
         /*需要一个更明显的划分*/
         #submitPool {

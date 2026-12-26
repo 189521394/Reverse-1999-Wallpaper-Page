@@ -13,6 +13,57 @@ function moveSliderTo(element) {
     slider.style.transform = `translateY(${exactTop}px)`;
 }
 
+// 构建移动端待选标签池顶部的复古分类头（PC 端由 CSS 隐藏）
+function createTagPoolHeader(loadButtonID, sourceElement, visibleCount) {
+    const header = document.createElement("div");
+    header.className = "tag-pool-header";
+
+    const mainKey = `searchWithTag.poolHeaderTitle.${loadButtonID}`;
+    const subKey = `searchWithTag.poolHeader.${loadButtonID}`;
+    const unitKey = "searchWithTag.poolHeader.countUnit";
+
+    const readText = (key, fallback) => {
+        if (typeof getTranslation === "function" && currentLangPack && key) {
+            const val = getTranslation(key, currentLangPack);
+            if (val !== null && val !== undefined) return val;
+        }
+        return fallback;
+    };
+
+    const sub = document.createElement("div");
+    sub.className = "tag-pool-header-sub";
+    sub.setAttribute("data-i18n", subKey);
+    sub.textContent = readText(subKey, loadButtonID);
+
+    const main = document.createElement("div");
+    main.className = "tag-pool-header-main";
+
+    const title = document.createElement("span");
+    title.className = "tag-pool-header-title";
+    if (mainKey) title.setAttribute("data-i18n", mainKey);
+    title.textContent = readText(mainKey, sourceElement.textContent.trim());
+
+    const count = document.createElement("span");
+    count.className = "tag-pool-header-count";
+
+    const countNum = document.createElement("span");
+    countNum.textContent = String(visibleCount);
+
+    const countUnit = document.createElement("span");
+    countUnit.setAttribute("data-i18n", unitKey);
+    countUnit.textContent = readText(unitKey, currentLanguage === "en" ? " items" : " 项");
+
+    count.appendChild(countNum);
+    count.appendChild(countUnit);
+
+    main.appendChild(title);
+    main.appendChild(count);
+
+    header.appendChild(sub);
+    header.appendChild(main);
+    return header;
+}
+
 // ================= 定义获取标签函数 =================
 function getTagList(loadButtonID) {
     let box = document.getElementById("tagPool");
@@ -32,14 +83,15 @@ function getTagList(loadButtonID) {
         // =================实际逻辑控制=================
         // 实际逻辑延迟到下一个事件循环
         setTimeout(() => {
-            // 先清空再追加
+            // 先清空再追加，并重置滚动位置到顶部
             box.replaceChildren();
+            box.scrollTop = 0;
 
             // 创建一个虚拟对象，防止多次触发重绘
             let cache = document.createDocumentFragment();
 
-            // 直接从 I18n 引擎获取当前分类的 ID 数组
-            let targetObjectPool = I18n.categoryMap[loadButtonID] || [];
+            // 直接从 I18n 引擎获取当前分类的 ID 数组，并过滤掉由设置开关控制的 background
+            let targetObjectPool = (I18n.categoryMap[loadButtonID] || []).filter(tagId => tagId !== 'background');
 
             // 角色名称按当前语言显示文本排序（中文按拼音，英文按字母，数字自然排序）
             if (loadButtonID === 'character') {
@@ -55,9 +107,6 @@ function getTagList(loadButtonID) {
                 let div = document.createElement("div");
                 let tagId = targetObjectPool[i]; // 已经是纯 ID 了
 
-                // 背景图像由设置面板开关控制，不显示在标签池中
-                if (tagId === 'background') continue;
-
                 // 调用引擎翻译显示
                 div.textContent = I18n.Translate(tagId);
                 div.className = "waiting";
@@ -70,6 +119,9 @@ function getTagList(loadButtonID) {
                 // 先放到虚拟对象里面
                 cache.appendChild(div);
             }
+
+            // 追加移动端复古分类头（放于 DOM 末尾并通过 CSS order: -1 置顶显示，避免影响首个标签选择器；PC 端隐藏）
+            cache.appendChild(createTagPoolHeader(loadButtonID, element, targetObjectPool.length));
 
             // 把虚拟对象追加进去，仅触发一次重绘
             box.appendChild(cache)

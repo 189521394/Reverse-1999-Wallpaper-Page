@@ -50,6 +50,27 @@
     },
     "submitPool": {
       "tips": "选择标签"
+    },
+    "poolHeader": {
+      "character": "Character",
+      "mainLine": "Main Story",
+      "event": "Event",
+      "anecdote": "Side Story",
+      "versionCode": "Version",
+      "year": "Timeline",
+      "Tone": "Tone",
+      "special": "Special Tags",
+      "countUnit": " 项"
+    },
+    "poolHeaderTitle": {
+      "character": "角色档案",
+      "mainLine": "主线章节",
+      "event": "活动章节",
+      "anecdote": "轶事收录",
+      "versionCode": "版本号",
+      "year": "时间线",
+      "Tone": "色调筛选",
+      "special": "特殊标签"
     }
   },
   "controlPanel": {
@@ -95,8 +116,8 @@
         "fullscreen": "强制铺满全屏"
       },
       "mobile": {
-        "title": "适用于移动端的选项/",
-        "title-small": "Mobile Options",
+        "title": "界面行为/",
+        "title-small": "Interface",
         "tabShow": "自动隐藏Tab栏",
         "autoSwitch": "提交后自动跳转"
       },
